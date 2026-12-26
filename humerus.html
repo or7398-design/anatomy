@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>עצם הזרוע בתלת־ממד</title>
+<meta name="description" content="דגמים תלת־ממדיים אינטראקטיביים של עצמות הגו והגף העליון, ללימוד אנטומיה.">
+<meta property="og:title" content="אנטומיה א - גו וגף עליון">
+<meta property="og:description" content="דגמים תלת־ממדיים אינטראקטיביים של עצמות הגו והגף העליון, ללימוד אנטומיה.">
+<meta name="theme-color" content="#10266f">
+<link rel="icon" href="favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--blue:#1a3aa8;--deep:#10266f;--ink:#131a33;--c:#ff5a3c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+main{display:grid;grid-template-rows:minmax(340px,60vh) auto;min-height:100%}
+@media(min-width:860px){main{grid-template:100vh/minmax(0,1fr) 370px}aside{overflow-y:auto}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+#stage{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 42%,#3a63dd,var(--blue) 48%,var(--deep));color:#fff;user-select:none;-webkit-user-select:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage h1{position:absolute;top:12px;inset-inline-start:16px;margin:0;font-size:20px;line-height:1.1;font-weight:800;pointer-events:none}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;pointer-events:none}
+#views{position:absolute;bottom:10px;inset-inline:10px;display:flex;justify-content:center;gap:6px}
+#views{direction:ltr}
+#views button{background:#0b1c58cc;border-radius:22px;padding:0 clamp(7px,2.3vw,14px);font-size:clamp(13px,3.6vw,15px);font-weight:500;white-space:nowrap}
+#side{position:absolute;top:8px;left:10px;display:flex;background:#0b1c58cc;border-radius:22px;z-index:1}
+#side button{background:none;border-radius:22px;padding:0 16px;font-size:15px;font-weight:500}
+#side button[aria-pressed=true]{background:#fff;color:#131a33;font-weight:700}
+#area{position:absolute;top:62px;left:10px;display:grid;gap:4px;z-index:1}
+#area button{background:#0b1c58cc;border-radius:12px;padding:0 11px;font-size:14px;font-weight:500}
+#area button[aria-pressed=true]{background:#fff;color:#131a33;font-weight:700}
+#line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tag{position:absolute;z-index:2;left:0;top:0;background:var(--c);color:#111;font-weight:700;font-size:16px;line-height:1.2;padding:7px 11px;border-radius:8px;pointer-events:none;direction:ltr;max-width:200px;text-align:center}
+</style>
+<section id="stage" aria-label="מודל תלת־ממדי של עצם הזרוע">
+<canvas id="gl"></canvas><svg id="line"><line stroke="#fff" stroke-width="2"/><circle r="4.5" fill="#fff" stroke="#111" stroke-width="1.5"/></svg>
+<h1>Humerus</h1><div id="side" role="group" aria-label="צד הגוף"><button data-s="1" aria-pressed="true">Right</button><button data-s="-1" aria-pressed="false">Left</button></div><div id="tag" hidden></div><div id="msg" role="status">טוען את העצם…</div>
+<div id="area" role="group" aria-label="אזור בעצם"><button data-a="0" aria-pressed="true">Whole bone</button><button data-a="1" aria-pressed="false">Proximal end</button><button data-a="2" aria-pressed="false">Distal end</button></div>
+<div id="views"></div></section>
+<style>
+aside{padding:16px 16px 28px}
+#name{margin:0;font-size:28px;line-height:1.1;font-weight:800;direction:ltr;text-align:right}
+#heb{font-weight:700;margin:4px 0 0}
+#note{margin:4px 0 14px;max-width:60ch}
+#info{border-radius:12px}
+#swatch{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--c);margin-inline-start:9px;vertical-align:1px}
+#tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#tools button{background:var(--blue);color:#fff;border-radius:10px;padding:0 16px;font-weight:500}
+#tools button[aria-pressed=true]{background:#ffd23f;color:#111}
+#bumpnote{margin:0 0 14px;padding:9px 12px;border-radius:10px;background:#fff0b8;color:#2b2300;font-size:15px}
+#parts{display:flex;flex-wrap:wrap;gap:7px;direction:ltr}
+#parts button{background:#e8ecfa;color:var(--ink);border-radius:10px;padding:4px 12px;font-size:15px;line-height:1.2}
+#parts button[aria-pressed=true]{background:var(--p);color:#111;font-weight:700}
+small{display:block;margin-top:18px;font-size:13px;color:#4c5575}small a{color:#1a3aa8}
+</style>
+<aside><div id="info" aria-live="polite"><h2 id="name">לחצו על חלק בעצם</h2><p id="heb"></p><p id="note">גררו כדי לסובב, צבטו כדי להתקרב. לחיצה על חלק צובעת אותו ומציגה את שמו.</p></div>
+<div id="tools"><button id="all" aria-pressed="false">צבע את כל החלקים</button><button id="bump" aria-pressed="false">הדגש סימנים</button><button id="clear">נקה</button></div>
+<p id="bumpnote" hidden>להדגשה בלבד: ה־Deltoid tuberosity והרכסים מוגבהים, ושתי התעלות וה־Radial fossa מועמקים. זו לא הצורה המקורית של העצם.</p>
+<div id="parts" role="group" aria-label="רשימת החלקים"></div>
+<small>המודל: משטח של הומרוס ימני אנושי ממאגר <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html">BodyParts3D</a>, © The Database Center for Life Science, ברישיון CC BY-SA 2.1 Japan. הצד השמאלי הוא תמונת ראי של העצם הימנית. סימון האזורים, הצבע והמרקם נוספו כאן, והמשטח הוחלק מעט. גבולות האזורים מקורבים.</small></aside></main>
+<script src="humerus-mesh.js"></script>
+<script>
+{
+// id: [English name, Hebrew name, note, colour, yaw, pitch] (degrees; yaw 0 = front, 180 = back; pitch 90 = from above), then the zoomed area: 0 whole bone, 1 upper end, 2 lower end
+const PARTS={
+head:['Head','ראש ההומרוס','החלק הכדורי. מתחבר לגלנואיד של הסקפולה במפרק הכתף.','#4db8ff',-140,14,1],
+anatneck:['Anatomical neck','הצוואר האנטומי','ההיצרות הצרה שמקיפה את הראש ומפרידה בינו לבין הטוברקלים.','#ffb347',150,18,1],
+surgneck:['Surgical neck','הצוואר הכירורגי','האזור הצר שמתחת לטוברקלים. מקום שכיח לשברים.','#35d08a',165,0,1],
+greater:['Greater tubercle','הבליטה הגדולה','בליטה לטרלית. נאחזים בה סופרה־ספינטוס, אינפרה־ספינטוס וטרס מינור.','#ff6a55',55,12,1],
+lesser:['Lesser tubercle','הבליטה הקטנה','בליטה קדמית. נאחז בה הסאבסקפולריס.','#c98bff',-8,6,1],
+bicip:['Intertubercular (bicipital) groove','התעלה הבין־בליטתית','התעלה שבין שני הטוברקלים. עובר בה הגיד של הראש הארוך של הבייספס.','#ffd21f',12,8,1],
+deltoid:['Deltoid tuberosity','הגבשושית הדלתאית','אזור מחוספס בצד הלטרלי, באמצע העצם. נאחז בו הדלתואיד.','#ff74cf',62,0,0],
+radialgr:['Radial (spiral) groove','התעלה הרדיאלית','תעלה אלכסונית בצד האחורי. עובר בה העצב הרדיאלי.','#a5dd72',155,0,0],
+medcrest:['Medial supracondylar crest','הרכס העל־קונדילרי המדיאלי','הרכס שעולה מה־Medial epicondyle.','#46dbe8',-125,0,2],
+latcrest:['Lateral supracondylar crest','הרכס העל־קונדילרי הלטרלי','הרכס שעולה מה־Lateral epicondyle.','#ff9a2e',120,0,2],
+olecranon:['Olecranon fossa','שקע האולקרנון','שקע אחורי. האולקרנון של האולנה נכנס אליו כשהמרפק ישר.','#5fe0b0',180,8,2],
+medepi:['Medial epicondyle','האפיקונדיל המדיאלי','בליטה בצד המדיאלי. ממנה יוצאים שרירים שמכופפים את שורש כף היד.','#b3a0ff',-150,0,2],
+latepi:['Lateral epicondyle','האפיקונדיל הלטרלי','בליטה בצד הלטרלי. ממנה יוצאים שרירים שמיישרים את שורש כף היד.','#ff8fa8',130,0,2],
+radialf:['Radial fossa','השקע הרדיאלי','שקע קדמי מעל ה־Capitulum. ראש הרדיוס מתקרב אליו כשהמרפק כפוף.','#e39a5c',10,14,2],
+coronoid:['Coronoid fossa','השקע הקורונואידי','שקע קדמי מעל ה־Trochlea. ה־Coronoid process של האולנה נכנס אליו כשהמרפק כפוף.','#ff5fa0',0,10,2],
+capit:['Capitulum','הקפיטולום','החלק העגול בצד הלטרלי. מתחבר לראש הרדיוס.','#ffe14d',22,0,2],
+troch:['Trochlea','הטרוכלאה','מפרק המרפק (hinge) בין האולנה להומרוס. כמו ברגל, המפרק בין הטיביה לפימור (הגדולות והמדיאליות).','#7da2ff',-8,-6,2]};
+const OWN={},$=i=>document.getElementById(i),S=self.BONE,cv=$('gl'),stage=$('stage'),tag=$('tag'),line=$('line').children;
+const gl=cv.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true});
+const rad=Math.PI/180,hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+if(!gl||!S)$('msg').textContent=S?'הדפדפן הזה לא תומך בתצוגת תלת־ממד (WebGL 2).':'טעינת המודל נכשלה. רעננו את הדף.';
+else{
+// ---- mesh
+const b=Uint8Array.from(atob(S.data),c=>c.charCodeAt(0)),nv=S.v,nt=S.t,q=new Int16Array(b.buffer,0,nv*3),lab=b.subarray(nv*6,nv*7),ao=b.subarray(nv*7,nv*8),ib=b.subarray(nv*8);
+const pos=Float32Array.from(q,x=>x/S.scale),idx=new Uint32Array(nt*3),nor=new Float32Array(nv*3);
+for(let i=0;i<nt*3;i++)idx[i]=ib[i*3]|ib[i*3+1]<<8|ib[i*3+2]<<16;
+let side=1; // 1 = right (the source bone), -1 = left (mirror image)
+const normals=()=>{nor.fill(0);
+for(let i=0;i<nt*3;i+=3){const a=idx[i]*3,c=idx[i+1]*3,d=idx[i+2]*3,ux=pos[c]-pos[a],uy=pos[c+1]-pos[a+1],uz=pos[c+2]-pos[a+2],vx=pos[d]-pos[a],vy=pos[d+1]-pos[a+1],vz=pos[d+2]-pos[a+2],n=[uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx].map(v=>v*side);for(const k of[a,c,d])for(let j=0;j<3;j++)nor[k+j]+=n[j]}
+for(let i=0;i<nv*3;i+=3){const l=Math.hypot(nor[i],nor[i+1],nor[i+2])||1;nor[i]/=l;nor[i+1]/=l;nor[i+2]/=l}};
+normals();
+// ---- shaders
+const VS=`#version 300 es
+in vec3 p,n;in vec4 c;in float ao,lb;uniform mat3 R;uniform vec4 V;uniform vec2 pan;out vec3 P,N,W;out vec4 C;out float A;flat out float L;
+void main(){P=p;N=R*n;C=c;A=ao;L=lb;vec3 e=R*p;W=e;e.xy+=pan;e.z-=V.x;gl_Position=vec4(e.x*V.y,e.y*V.z-e.z*V.w,(-e.z-V.x)*1.02,-e.z);}`;
+const FS=`#version 300 es
+precision highp float;in vec3 P,N,W;in vec4 C;in float A;uniform float all;uniform vec4 V;uniform vec2 pan;out vec4 o;
+float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){vec3 q=P+80.;float a=ns(q*.11),b=ns(q*.45),d=ns(q*vec3(2.6,1.5,2.6));
+vec3 dx=dFdx(W),dy=dFdy(W),n=normalize(N);float bh=(b*.5+d*.16);vec3 r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);n=normalize(abs(det)*n-sign(det)*(dFdx(bh)*r1+dFdy(bh)*r2)*.32);
+vec3 v=normalize(vec3(-pan,V.x)-W);
+float cav=pow(A,1.35);vec3 bone=mix(vec3(.80,.68,.50),vec3(.93,.87,.75),smoothstep(.2,.8,a*.6+b*.4));bone=mix(bone*vec3(.72,.58,.44),bone,smoothstep(.25,.85,A));bone*=.94+.1*d;
+float w=mix(smoothstep(.42,.58,C.a),C.a,all),ed=(1.-all)*smoothstep(.25,.5,C.a)*(1.-smoothstep(.5,.75,C.a));
+vec3 col=mix(bone,pow(C.rgb,vec3(1.6))*(.93+.12*d),w*.9);col*=1.-.45*ed;
+vec3 k=normalize(vec3(-.45,.65,.62)),f=normalize(vec3(.8,.1,.5));
+float kd=max(dot(n,k),0.),fd=max(dot(n,f),0.);
+vec3 lit=vec3(1.,.96,.9)*kd*1.0*mix(.55,1.,A)+vec3(.62,.72,1.)*fd*.3*A+mix(vec3(.24,.22,.24),vec3(.42,.45,.52),n.y*.5+.5)*cav;
+float sp=pow(max(dot(n,normalize(k+v)),0.),28.)*.13*A,rim=pow(1.-max(dot(n,v),0.),3.)*.16;
+vec3 x=col*lit+sp+rim*vec3(.5,.62,1.)*A;x=x*1.12/(1.+x*.18);o=vec4(pow(clamp(x,0.,1.),vec3(.86)),1.);}`;
+const PS=`#version 300 es
+precision highp float;flat in float L;out vec4 o;void main(){o=vec4((L+1.)/255.,0,0,1);}`;
+const prog=f=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,f]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));gl.attachShader(p,x)}['p','n','c','ao','lb'].forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);return p};
+const main=prog(FS),pick=prog(PS),col=new Uint8Array(nv*4);
+const buf=(i,data,size,type,norm,use)=>{const x=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,x);gl.bufferData(gl.ARRAY_BUFFER,data,use||gl.STATIC_DRAW);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,type,norm,0,0);return x};
+const pb=buf(0,pos,3,gl.FLOAT,false),nb=buf(1,nor,3,gl.FLOAT,false);const cb=buf(2,col,4,gl.UNSIGNED_BYTE,true,gl.DYNAMIC_DRAW);buf(3,ao,1,gl.UNSIGNED_BYTE,true);buf(4,lab,1,gl.UNSIGNED_BYTE,false);
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);gl.enable(gl.DEPTH_TEST);
+// ---- state
+let yaw=18*rad,pit=4*rad,zoom=1,px=0,py=0,sel=0,all=false,anchor=-1,goal=null,queued=false,w=1,h=1;
+const rgb=S.names.map(n=>PARTS[n]?hex(PARTS[n][3]):[222,208,180]);
+const paint=()=>{ // smooth the region mask over neighbouring points so its outline is clean
+ if(all){for(let i=0;i<nv;i++){const c=rgb[lab[i]];col.set([c[0],c[1],c[2],!lab[i]?0:sel&&lab[i]!==sel?95:235],i*4)}}
+ else{let m=Float32Array.from(lab,l=>sel&&(l===sel||l===S.names.indexOf(OWN[S.names[sel]]))?1:0);if(sel)for(let k=0;k<3;k++){const s=new Float32Array(nv),d=new Float32Array(nv);for(let i=0;i<nt*3;i+=3){const a=idx[i],b=idx[i+1],c=idx[i+2],t=m[a]+m[b]+m[c];s[a]+=t;s[b]+=t;s[c]+=t;d[a]+=3;d[b]+=3;d[c]+=3}for(let i=0;i<nv;i++)m[i]=s[i]/d[i]}
+ const own=S.names.indexOf(OWN[S.names[sel]]);for(let i=0;i<nv;i++){const c=rgb[lab[i]===own?own:sel];col[i*4]=c[0];col[i*4+1]=c[1];col[i*4+2]=c[2];col[i*4+3]=m[i]*255}}
+ gl.bindBuffer(gl.ARRAY_BUFFER,cb);gl.bufferSubData(gl.ARRAY_BUFFER,0,col)};
+const rot=()=>{const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pit),d=Math.sin(pit);return[a,0,b, b*d,c,-a*d, -b*c,d,a*c]}; // rows
+const OFF=.06; // lifts the bone above the view buttons
+const cam=()=>{const f=4.2,D=190*f/zoom;return{D,fx:f*h/w,fy:f}};
+const proj=(i,r=rot(),c=cam())=>{const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2],X=r[0]*x+r[1]*y+r[2]*z+px,Y=r[3]*x+r[4]*y+r[5]*z+py,Z=c.D-(r[6]*x+r[7]*y+r[8]*z);return[(X*c.fx/Z+1)/2*w,(1-Y*c.fy/Z-OFF)/2*h,Z]};
+const draw=p=>{const r=rot(),c=cam(),u=n=>gl.getUniformLocation(p,n);gl.useProgram(p);gl.uniformMatrix3fv(u('R'),true,r);gl.uniform4f(u('V'),c.D,c.fx,c.fy,OFF);gl.uniform2f(u('pan'),px,py);gl.uniform1f(u('all'),all?1:0);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(16640);gl.drawElements(gl.TRIANGLES,nt*3,gl.UNSIGNED_INT,0)};
+const label=()=>{const on=sel&&anchor>=0;tag.hidden=!on;$('line').style.display=on?'':'none';if(!on)return;const r=rot(),[x,y]=proj(anchor,r),i=anchor*3,front=r[6]*nor[i]+r[7]*nor[i+1]+r[8]*nor[i+2]>-.05,tw=tag.offsetWidth,th=tag.offsetHeight,side=1;
+ const tx=Math.max(118,Math.min(w-tw-8,x+side*(w*.13+20)-(side<0?tw:0))),up=y>122?-1:1,ty0=Math.max(58,Math.min(h-th-64,y+up*74-th/2));
+ const ty=ty0;tag.style.transform=`translate(${tx}px,${ty}px)`;const ex=Math.max(tx,Math.min(tx+tw,x)),ey=up<0?ty+th:ty;for(const[k,v]of[['x1',x],['y1',y],['x2',ex],['y2',ey]])line[0].setAttribute(k,v);line[1].setAttribute('cx',x);line[1].setAttribute('cy',y);$('line').style.opacity=front?1:.35};
+const frame=()=>{queued=false;if(goal){const s=.16,d=Math.atan2(Math.sin(goal[0]-yaw),Math.cos(goal[0]-yaw));yaw+=d*s;pit+=(goal[1]-pit)*s;px+=(goal[3]-px)*s;py+=(goal[4]-py)*s;zoom+=(goal[2]-zoom)*s;if(Math.abs(d)+Math.abs(goal[1]-pit)<.004&&Math.abs(zoom-goal[2])<.01&&Math.hypot(px-goal[3],py-goal[4])<.3)goal=null}draw(main);label();if(goal)ask()};
+const ask=()=>{if(!queued){queued=true;requestAnimationFrame(frame)}};
+const go=(y,p,z=1,x=0,v=0)=>{goal=[y*rad,p*rad,z,x,v];if(matchMedia('(prefers-reduced-motion:reduce)').matches){[yaw,pit]=goal;[,,zoom,px,py]=goal;goal=null}ask()};
+const AREA=[[1,0],[2.7,-126],[2.7,126]];let area=0;
+const look=(y,p,a=area)=>{area=a;for(const b of $('area').children)b.setAttribute('aria-pressed',+b.dataset.a===a);go(y,p,AREA[a][0],0,AREA[a][1]*Math.cos(p*rad))};
+const choose=(id,at)=>{sel=id;const k=S.names[id],p=PARTS[k];anchor=-1;
+ if(p){stage.style.setProperty('--c',p[3]);$('info').style.setProperty('--c',p[3]);tag.textContent=p[0];$('name').innerHTML=p[0]+'<span id="swatch"></span>';$('heb').textContent=p[1];$('note').textContent=p[2];
+  if(at)anchor=at;else{let m=[0,0,0],n=0,best=1e9;const vx=-Math.sin(p[4]*side*rad),vz=Math.cos(p[4]*side*rad);for(let i=0;i<nv;i++)if(lab[i]===id){n++;for(let j=0;j<3;j++)m[j]+=pos[i*3+j]}for(let i=0;i<nv;i++)if(lab[i]===id&&vx*nor[i*3]+vz*nor[i*3+2]>.5){const d=Math.hypot(...[0,1,2].map(j=>pos[i*3+j]-m[j]/n));if(d<best){best=d;anchor=i}}}}
+ else{$('name').textContent='לחצו על חלק בעצם';$('heb').textContent='';$('note').textContent='גררו כדי לסובב, צבטו כדי להתקרב. לחיצה על חלק צובעת אותו ומציגה את שמו.'}
+ for(const b of $('parts').children)b.setAttribute('aria-pressed',b.dataset.k===k&&!!p);paint();ask()};
+// ---- study aid: exaggerate the subtle marks (the true surface is kept in pos0)
+const pos0=pos.slice();let raised=null,bumped=false;
+const raise=()=>{const out=pos0.slice();for(const[k,mm]of[['deltoid',3.6],['radialgr',-3],['bicip',-2.6],['radialf',-3],['medcrest',3.4],['latcrest',3.4]]){const id=S.names.indexOf(k),d=[0,0,0];let m=Float32Array.from(lab,l=>l===id?1:0);
+ for(let i=0;i<nv;i++)if(m[i])for(let j=0;j<3;j++)d[j]+=nor[i*3+j];
+ const l=Math.hypot(...d);for(let q=0;q<30;q++){const s=new Float32Array(nv),c=new Float32Array(nv);for(let i=0;i<nt*3;i+=3){const t=m[idx[i]]+m[idx[i+1]]+m[idx[i+2]];for(let j=0;j<3;j++){s[idx[i+j]]+=t;c[idx[i+j]]+=3}}for(let i=0;i<nv;i++)m[i]=s[i]/c[i]}
+ for(let i=0;i<nv;i++)if(m[i]>.001)for(let j=0;j<3;j++)out[i*3+j]+=nor[i*3+j]*mm*m[i]}return out};
+const setBump=v=>{bumped=v;raised=raised||raise();pos.set(v?raised:pos0);normals();for(const[x,y]of[[pb,pos],[nb,nor]]){gl.bindBuffer(gl.ARRAY_BUFFER,x);gl.bufferSubData(gl.ARRAY_BUFFER,0,y)}$('bump').setAttribute('aria-pressed',v);$('bumpnote').hidden=!v;ask()};
+$('bump').addEventListener('click',()=>{setBump(!bumped);if(bumped)look(128*side,0,0)});
+// ---- right / left: mirror the bone and the view, so the same part stays in front
+const setSide=v=>{if(v===side)return;if(bumped)pos.set(pos0);side=v;for(let i=0;i<nv*3;i+=3){pos[i]*=-1;pos0[i]=pos[i]}normals();raised=null;setBump(bumped);yaw=-yaw;px=-px;if(goal){goal[0]*=-1;goal[3]=-(goal[3]||0)}for(const b of $('side').children)b.setAttribute('aria-pressed',+b.dataset.s===v);ask()};
+$('side').addEventListener('click',e=>{if(e.target.dataset.s)setSide(+e.target.dataset.s)});
+// ---- picking: draw part numbers off screen, read the one under the finger
+const fb=gl.createFramebuffer(),tx=gl.createTexture(),rb=gl.createRenderbuffer();
+const hit=(x,y)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,fb);draw(pick);const k=cv.width/w,g=new Uint8Array(4),at=(a,b)=>{gl.readPixels(Math.round(a*k),Math.round(cv.height-b*k),1,1,gl.RGBA,gl.UNSIGNED_BYTE,g);return g[0]};let r=at(x,y);
+ for(let R=4;!r&&R<=12;R+=4)for(let a=0;a<8&&!r;a++)r=at(x+R*Math.cos(a*.785),y+R*Math.sin(a*.785));gl.bindFramebuffer(gl.FRAMEBUFFER,null);return r-1};
+const tap=(x,y)=>{const id=hit(x,y);if(id<0)return choose(0);if(!id){choose(0);$('name').textContent='Shaft (body)';$('heb').textContent='גוף העצם';$('note').textContent='האזור הזה לא מסומן בשקפים. נסו ללחוץ על אחד החלקים.';return}
+ const r=rot(),c=cam();let best=1e9,bi=-1;for(let i=0;i<nv;i++)if(lab[i]===id){const p=proj(i,r,c),d=Math.hypot(p[0]-x,p[1]-y);const s=d+(d<14?p[2]*.4:p[2]*.4+50);if(s<best){best=s;bi=i}}choose(id,bi)};
+// ---- gestures
+const pts=new Map();let moved=0,multi=false,last=null;
+const span=()=>{const[a,b]=[...pts.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);if(!pts.size){moved=0;multi=false}pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){multi=true;last=span()}goal=null});
+cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size===1&&(moved>6||multi)){yaw+=dx*.009;pit=Math.max(-1.5,Math.min(1.5,pit+dy*.009))}
+ else if(pts.size===2){const s=span(),k=cam(),u=2*k.D/k.fy/h;zoom=Math.max(.7,Math.min(8,zoom*s.d/(last.d||1)));px+=(s.x-last.x)*u;py-=(s.y-last.y)*u;last=s}ask()});
+const end=e=>{if(!pts.delete(e.pointerId))return;if(e.type==='pointerup'&&!pts.size&&!multi&&moved<=8){const r=cv.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)}};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+cv.addEventListener('wheel',e=>{e.preventDefault();goal=null;zoom=Math.max(.7,Math.min(8,zoom*Math.exp(-e.deltaY*.0015)));ask()},{passive:false});
+cv.addEventListener('webglcontextlost',()=>location.reload());
+// ---- controls
+$('parts').innerHTML=Object.entries(PARTS).map(([k,p])=>`<button data-k="${k}" aria-pressed="false" style="--p:${p[3]}">${p[0]}</button>`).join('');
+$('parts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PARTS[b.dataset.k];choose(S.names.indexOf(b.dataset.k));look(p[4]*side,p[5],p[6]);if(stage.getBoundingClientRect().top<-60)stage.scrollIntoView({behavior:'smooth'})});
+$('views').innerHTML=[['Anterior',0,0],['Posterior',180,0],['Lateral',90,0],['Medial',-90,0]].map(v=>`<button data-y="${v[1]}" data-p="${v[2]}">${v[0]}</button>`).join('');
+$('views').addEventListener('click',e=>{const d=e.target.dataset;if(d.y)look(d.y*side,+d.p)});
+$('area').addEventListener('click',e=>{const d=e.target.dataset;if(d.a)look(yaw/rad,Math.max(-20,Math.min(20,pit/rad)),+d.a)});
+$('all').addEventListener('click',()=>{all=!all;$('all').setAttribute('aria-pressed',all);paint();ask()});
+$('clear').addEventListener('click',()=>{all=false;$('all').setAttribute('aria-pressed',false);choose(0)});
+const size=()=>{w=stage.clientWidth;h=stage.clientHeight;const k=Math.min(devicePixelRatio||1,2.5);cv.width=w*k;cv.height=h*k;
+ gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,cv.width,cv.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,cv.width,cv.height);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tx,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);gl.bindFramebuffer(gl.FRAMEBUFFER,null);draw(main);label()};
+const ro=new ResizeObserver(size);ro.observe(stage);paint();size();$('msg').textContent='';
+if(self.name==='left')setSide(-1); // opened from the left side of the assembled model
+}}
+</script></body></html>
