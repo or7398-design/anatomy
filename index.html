@@ -1,162 +1,61 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <title>אנטומיה א - גו וגף עליון</title>
-<meta name="description" content="דגמים תלת־ממדיים אינטראקטיביים של עמוד השדרה, כלוב הצלעות והגף העליון, ללימוד אנטומיה.">
+<meta name="description" content="גוף תלת־ממדי אינטראקטיבי ללימוד אנטומיה: עצמות, שרירי הגב, מפרקי הכתף והרצועות שלהם, עם תנועות.">
 <meta property="og:title" content="אנטומיה א - גו וגף עליון">
-<meta property="og:description" content="דגמים תלת־ממדיים אינטראקטיביים של עמוד השדרה, כלוב הצלעות והגף העליון, ללימוד אנטומיה.">
-<meta name="theme-color" content="#10266f">
+<meta property="og:description" content="גוף תלת־ממדי אינטראקטיבי ללימוד אנטומיה: עצמות, שרירי הגב, מפרקי הכתף והרצועות שלהם, עם תנועות.">
+<meta name="theme-color" content="#101a38">
 <link rel="icon" href="favicon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
 <style>
-:root{color-scheme:dark;--blue:#1a3aa8;--deep:#10266f;--ink:#131a33}
-*{box-sizing:border-box;min-width:0}
-html,body{min-height:100%}
-body{margin:0;background:var(--deep);color:#fff;font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
-button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
-:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<style>
-#stage{position:relative;height:min(68vh,820px);min-height:420px;overflow:hidden;background:radial-gradient(circle at 50% 46%,#3a63dd,var(--blue) 50%,var(--deep));user-select:none;-webkit-user-select:none}
-#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
-#stage header{position:absolute;top:16px;inset-inline:16px;pointer-events:none;text-align:center}
-h1{margin:0;font-size:clamp(26px,6.6vw,44px);line-height:1.1;font-weight:800;text-wrap:balance}
-#hint{margin:6px 0 0;font-size:16px;color:#dbe4ff}
-#msg{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none}
-#views{position:absolute;bottom:12px;inset-inline:10px;display:flex;justify-content:center;gap:6px;direction:ltr}
-#views button{background:#0b1c58cc;border-radius:22px;padding:0 13px;font-size:14px;font-weight:500}
-</style>
-<section id="stage" aria-label="מודל תלת־ממדי של השלד: עמוד שדרה, צלעות, סטרנום וגף עליון">
-<canvas id="gl"></canvas>
-<header><h1>אנטומיה א - גו וגף עליון</h1><p id="hint">לחצו על עצם כדי לפתוח אותה. גררו כדי לסובב.</p></header>
-<div id="msg" role="status">טוען את העצמות…</div><div id="views"></div></section>
-<style>
-#iso{max-width:1100px;margin:auto;padding:16px 16px 0}
-#iso div{display:flex;flex-wrap:wrap;gap:8px}
-#iso button,#ribs button{background:#ffffff1f;border-radius:22px;padding:0 15px;font-weight:500}
-#iso button[aria-pressed=true]{background:#ffd23f;color:#111;font-weight:700}
-#iso p{margin:10px 0 0;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
-#iso #go{background:#fff;color:var(--ink);border-radius:10px;font-weight:700}
-#ribs{margin-top:10px}#ribs div{display:flex;flex-wrap:wrap;gap:7px;direction:ltr;justify-content:flex-end}#ribs p{margin:0 0 8px}
-</style>
-<section id="iso" aria-label="מה להציג בדגם"><h2>מה להציג בדגם</h2><div id="sets"></div><p><span id="isohint"></span><button id="go" hidden></button></p></section>
-<style>
-#quiz{max-width:1100px;margin:auto;padding:22px 16px 34px}
-h2{margin:0 0 12px;font-size:24px;line-height:1.2;font-weight:800}
-#bones{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-#bones button{background:#fff;color:var(--ink);border-radius:14px;padding:14px;text-align:start;line-height:1.3}
-#bones b{display:block;font-size:20px;font-weight:800}#bones span{display:block;font-size:15px}
-small{display:block;margin-top:22px;font-size:13px;color:#b9c6f2}small a{color:#fff}
-</style>
-<section id="quiz"><h2>בוחן 1: גו וגף עליון</h2><div id="bones"></div><div id="ribs"></div>
-<small>המודלים: עצמות אנושיות ממאגר <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html">BodyParts3D</a>, © The Database Center for Life Science, ברישיון CC BY-SA 2.1 Japan. העצמות מוצגות במיקום המקורי שלהן בגוף. בגף העליון הצד השמאלי הוא תמונת ראי של הימני. סימון החלקים, הצבע והמרקם נוספו כאן, וגבולות האזורים מקורבים. חוט השדרה, העצבים והרצועות בדגם של עמוד השדרה הם שחזור ולא חלק מהמאגר. האתר נועד ללימוד.</small></section>
-<style>
-#open{position:fixed;inset:0;z-index:5;display:grid;grid-template-rows:52px minmax(0,1fr);background:var(--deep);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
-#open.on{opacity:1;visibility:visible}
-#open nav{display:flex;align-items:center;padding:0 10px}
-#back{background:#fff;color:var(--ink);font-weight:700;border-radius:22px;padding:0 18px;min-height:40px}
-#frame,#frame iframe{width:100%;height:100%;border:0;display:block}
-</style>
-<div id="open" role="dialog" aria-modal="true" aria-label="מודל העצם"><nav><button id="back">→ כל העצמות</button></nav><div id="frame"></div></div>
-<script src="upper-limb-mesh.js"></script>
-<script>
-{
-// Each bone: page to open, English and Hebrew names, what is in its model.
-const BONES={spine:['Vertebral column','עמוד השדרה','כל החוליות, דיסקים, רצועות וחוט השדרה'],sternum:['Sternum','עצם החזה','3 חלקים'],clavicle:['Clavicle','עצם הבריח','9 חלקים'],scapula:['Scapula','עצם השכמה','17 חלקים'],humerus:['Humerus','עצם הזרוע','17 חלקים']};
-const $=i=>document.getElementById(i),S=self.BONES,cv=$('gl'),stage=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-$('bones').innerHTML=Object.entries(BONES).map(([k,b])=>`<button data-k="${k}"><b dir="ltr" style="text-align:right">${b[0]}</b><span>${b[1]}</span><span>${b[2]}</span></button>`).join('');
-$('ribs').innerHTML='<h2 style="margin-top:22px">צלעות</h2><p>כל צלע נפתחת לבד. משם אפשר לעבור בין ימין לשמאל ולראות את החיבור שלה לחוליות.</p><div>'+Array.from({length:12},(_,i)=>`<button data-k="rib-${i+1}-left">Rib ${i+1}</button>`).join('')+'</div>';
-// ---- which bones the assembled model shows
-const SETS={all:['הכול',()=>true,'לחצו על עצם בדגם כדי לפתוח אותה.'],trunk:['עמוד שדרה + צלעות + סטרנום',p=>p.g!=='limb','לחצו על צלע, על הסטרנום או על עמוד השדרה כדי לפתוח.'],spine:['עמוד שדרה',p=>p.g==='spine','לחצו על חוליה כדי לפתוח אותה.','spine'],ribs:['צלעות',p=>p.g==='ribs','לחצו על צלע כדי לפתוח אותה לבד.'],sternum:['סטרנום',p=>p.k==='sternum','','sternum'],clavicle:['קלביקולה',p=>p.k==='clavicle','','clavicle'],scapula:['סקפולה',p=>p.k==='scapula','','scapula'],humerus:['הומרוס',p=>p.k==='humerus','','humerus']};
-let iso='all';const isoUI=()=>{for(const b of $('sets').children)b.setAttribute('aria-pressed',b.dataset.s===iso);const q=SETS[iso];$('isohint').textContent=q[2];$('go').hidden=!q[3];if(q[3])$('go').textContent='לפתוח את הדגם המפורט'};
-$('sets').innerHTML=Object.entries(SETS).map(([k,q])=>`<button data-s="${k}">${q[0]}</button>`).join('');isoUI();
-$('sets').addEventListener('click',e=>{const k=e.target.dataset.s;if(!k)return;iso=k;isoUI();home();if(stage.getBoundingClientRect().top<-140)stage.scrollIntoView({behavior:calm?'auto':'smooth'})});$('go').addEventListener('click',()=>open(SETS[iso][3]));
-// ---- opening a bone's own model. keys: scapula, scapula-left, spine, spine-C5, rib-6, rib-6-left
-let focus=()=>Promise.resolve(),home=()=>{},shown='',last=null;
-const show=async key=>{const q=key.split('-'),k=q[0],rib=k==='rib'&&+q[1]>0&&+q[1]<13,side=q.at(-1);if(!BONES[k]&&!rib)key='';
- if(key===shown)return;shown=key;
- if(!key){$('open').classList.remove('on');$('stage').inert=$('quiz').inert=false;home();setTimeout(()=>{if(!shown)$('frame').replaceChildren()},calm?0:380);last?.focus?.({preventScroll:true});return}
- const f=document.createElement('iframe');f.name=side==='left'?'left':'right';f.title=rib?'Rib '+q[1]:BONES[k][0];f.src=rib?`spine.html#rib-${+q[1]}-${side==='left'?'left':'right'}`:k==='spine'?'spine.html'+(/^([CTL]\d+|S)$/.test(q[1])?'#'+q[1]:''):k+'.html';
- const ready=new Promise(r=>f.addEventListener('load',r,{once:true}));$('frame').replaceChildren(f);
- await focus(rib?'rib'+q[1]:k==='spine'?q[1]||'spine':k,side==='left'?-1:1);if(shown!==key)return;
- await Promise.race([ready,new Promise(r=>setTimeout(r,2500))]);if(shown!==key)return;
- $('open').classList.add('on');$('stage').inert=$('quiz').inert=true;$('back').focus({preventScroll:true})};
-const read=()=>show(location.hash.slice(1)==='all'?'':location.hash.slice(1));
-const open=key=>{last=document.activeElement;if(location.hash.slice(1)===key)show(key);else location.hash=key};
-addEventListener('hashchange',read);
-$('back').addEventListener('click',()=>{location.hash='all';show('')});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&shown)$('back').click()});
-for(const box of['bones','ribs'])$(box).addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(stage.getBoundingClientRect().top<-80)stage.scrollIntoView({behavior:calm?'auto':'smooth'});open(b.dataset.k)}});
-// ---- the assembled model
-const gl=S&&cv.getContext('webgl2',{antialias:true,alpha:true});
-if(!gl)$('msg').textContent='התצוגה התלת־ממדית לא נטענה. אפשר לפתוח כל עצם מהרשימה למטה.';
-else{
-const b=Uint8Array.from(atob(S.data),c=>c.charCodeAt(0)),nv=S.v,nt=S.t,pos=Float32Array.from(new Int16Array(b.buffer,0,nv*3),x=>x/S.scale),lab=b.subarray(nv*6,nv*7),ao=b.subarray(nv*7,nv*8),ib=b.subarray(nv*8),idx=new Uint32Array(nt*3),nor=new Float32Array(nv*3);
-for(let i=0;i<nt*3;i++)idx[i]=ib[i*3]|ib[i*3+1]<<8|ib[i*3+2]<<16;
-for(let i=0;i<nt*3;i+=3){const a=idx[i]*3,c=idx[i+1]*3,d=idx[i+2]*3,ux=pos[c]-pos[a],uy=pos[c+1]-pos[a+1],uz=pos[c+2]-pos[a+2],vx=pos[d]-pos[a],vy=pos[d+1]-pos[a+1],vz=pos[d+2]-pos[a+2],n=[uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx];for(const k of[a,c,d])for(let j=0;j<3;j++)nor[k+j]+=n[j]}
-// one part per bone and side: index range, box centre and size
-const parts=[];S.names.forEach((k,n)=>{let a=-1,z=0;for(let i=0;i<nt*3;i+=3)if(lab[idx[i]]===n+1){if(a<0)a=i;z=i+3}const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<nv;i++)if(lab[i]===n+1)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],pos[i*3+j]);hi[j]=Math.max(hi[j],pos[i*3+j])}
- for(const s of k==='sternum'?[1]:[1,-1])parts.push({k,s,g:k==='sternum'?'sternum':'limb',lo:[s>0?lo[0]:-hi[0],lo[1],lo[2]],hi:[s>0?hi[0]:-lo[0],hi[1],hi[2]],a,n:z-a,c:[s*(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2],r:Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2,fade:0,glow:0})});
-const VS=`#version 300 es
-in vec3 p,n;in float ao;uniform mat3 R;uniform vec3 T;uniform vec4 V;uniform float M;out vec3 P,N,W;out float A;
-void main(){P=p;vec3 s=vec3(M,1.,1.);N=R*(normalize(n)*s);A=ao;vec3 e=R*(p*s-T);W=e;e.z-=V.x;gl_Position=vec4(e.x*V.y,e.y*V.z-e.z*V.w,(-e.z-V.x)*1.02,-e.z);}`;
-const FS=`#version 300 es
-precision highp float;in vec3 P,N,W;in float A;uniform vec4 V,tint;uniform float fade,glow,id;out vec4 o;
-float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
-void main(){if(id>0.){o=vec4(id/255.,0.,0.,1.);return;}
-if(fade>0.&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))<fade)discard;
-vec3 q=P+300.;float a=ns(q*.09),b=ns(q*.35);vec3 n=normalize(N),v=normalize(vec3(0.,0.,V.x)-W);
-float cav=pow(A,1.35);vec3 c=mix(vec3(.80,.68,.50),vec3(.93,.87,.75),smoothstep(.2,.8,a*.6+b*.4));c=mix(c*vec3(.72,.58,.44),c,smoothstep(.25,.85,A));c=mix(c,tint.rgb,tint.a);c=mix(c,vec3(1.,.84,.42),glow*.6);
-vec3 k=normalize(vec3(-.45,.65,.62)),f=normalize(vec3(.8,.1,.5));float kd=max(dot(n,k),0.),fd=max(dot(n,f),0.);
-vec3 l=vec3(1.,.96,.9)*kd*mix(.55,1.,A)+vec3(.62,.72,1.)*fd*.3*A+mix(vec3(.24,.22,.24),vec3(.42,.45,.52),n.y*.5+.5)*cav;
-float sp=pow(max(dot(n,normalize(k+v)),0.),28.)*.13*A,rim=pow(1.-max(dot(n,v),0.),3.)*.16;
-vec3 x=c*l+sp+rim*vec3(.5,.62,1.)*A;x=x*1.12/(1.+x*.18);o=vec4(pow(clamp(x,0.,1.),vec3(.86)),1.);}`;
-const pr=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));gl.attachShader(pr,x)}
-['p','n','ao'].forEach((a,i)=>gl.bindAttribLocation(pr,i,a));gl.linkProgram(pr);gl.useProgram(pr);
-const mesh=(pos,nor,ao,idx)=>{const vao=gl.createVertexArray();gl.bindVertexArray(vao);[[pos,3,gl.FLOAT,false],[nor,3,gl.FLOAT,false],[ao,1,gl.UNSIGNED_BYTE,true]].forEach(([d,n,t,z],i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,t,z,0,0)});
-gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);gl.bindVertexArray(null);return vao};{const vao=mesh(pos,nor,ao,idx);parts.forEach(p=>{p.vao=vao})}gl.enable(gl.DEPTH_TEST);
-const U={};for(const n of['R','T','V','M','fade','glow','id','tint'])U[n]=gl.getUniformLocation(pr,n);
-// ---- camera
-const rad=Math.PI/180,F=4.2,START=[-14*rad,8*rad];let w=1,h=1,yaw=START[0],pit=START[1],t=[0,0,0],D=1,D0=1,zoom=1,anim=null,queued=false,hover=null;
-const fit=r=>r*F/.86*Math.max(1,h/w*.98),FULL=[[-241,-412,-109],[241,288,110]];
-const frameSet=()=>{const l=parts.filter(SETS[iso][1]),[lo,hi]=iso==='all'||!l.length?FULL:[0,1].map(i=>[0,1,2].map(j=>Math[i?'max':'min'](...l.map(p=>p[i?'hi':'lo'][j])))),a=lo.map((v,j)=>(hi[j]-v)/2);return{t:lo.map((v,j)=>(v+hi[j])/2),D:Math.max(a[1]*F/.745,Math.max(a[0],a[2])*F*h/w/.9)+(iso==='all'?0:Math.min(a[0],a[2])),f:parts.map(p=>SETS[iso][1](p)?0:1)}};
-const view=()=>{const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pit),d=Math.sin(pit);return[a,0,b,b*d,c,-a*d,-b*c,d,a*c]};
-const draw=pick=>{gl.uniformMatrix3fv(U.R,true,view());gl.uniform3fv(U.T,t);gl.uniform4f(U.V,D/zoom,F*h/w,F,-.04);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(16640);
- parts.forEach((p,i)=>{if(p.fade>=1)return;gl.bindVertexArray(p.vao);gl.uniform1f(U.M,p.m??p.s);const q=p.kind==='cart'||p.kind==='disc';gl.uniform4f(U.tint,.55,.72,.92,q?.7:0);gl.uniform1f(U.fade,pick?0:p.fade);gl.uniform1f(U.glow,p.glow);gl.uniform1f(U.id,pick?i+1:0);gl.drawElements(gl.TRIANGLES,p.n,gl.UNSIGNED_INT,p.a*4)})};
-const mix=(a,b,e)=>a+(b-a)*e;
-const frame=now=>{queued=false;if(anim){anim.t0??=now;const x=Math.min(1,(now-anim.t0)/anim.ms),e=x*x*(3-2*x),A=anim.a,B=anim.b;yaw=mix(A.yaw,B.yaw,e);pit=mix(A.pit,B.pit,e);D=Math.exp(mix(Math.log(A.D),Math.log(B.D),e));t=A.t.map((v,j)=>mix(v,B.t[j],e));parts.forEach((p,i)=>{p.fade=mix(A.f[i],B.f[i],e)});if(x===1){const d=anim.done;anim=null;d()}}draw(false);if(anim)ask()};
-const ask=()=>{if(!queued){queued=true;requestAnimationFrame(frame)}};
-const to=(b,ms)=>new Promise(done=>{anim?.done();D/=zoom;zoom=1;const y=Math.atan2(Math.sin(b.yaw-yaw),Math.cos(b.yaw-yaw))+yaw;anim={a:{yaw,pit,t,D,f:parts.map(p=>p.fade)},b:{...b,yaw:y},ms:calm?1:ms,done};ask()});
-// how each bone turns to the viewer as it grows
-const FACE={sternum:[-14,4],clavicle:[0,48],scapula:[158,8],humerus:[12,4]};
-focus=(k,s)=>{const on=k==='spine'?p=>p.g==='spine':/^rib/.test(k)?p=>p.k===k&&p.side===-s:p=>p.k===k&&(p.g!=='limb'||p.s===s),i=parts.findIndex(on),p=parts[i];if(!p)return Promise.resolve();if(p.kind){parts.forEach(q=>{q.glow=0});const l=parts.filter(on),lo=[0,1,2].map(j=>Math.min(...l.map(q=>q.lo[j]))),hi=[0,1,2].map(j=>Math.max(...l.map(q=>q.hi[j]))),R=Math.hypot(...lo.map((v,j)=>hi[j]-v))/2;return to({yaw:(k==='spine'?-90:p.kind==='rib'?38*s:205)*rad,pit:(k==='spine'?0:p.kind==='rib'?28:38)*rad,t:lo.map((v,j)=>(v+hi[j])/2),D:k==='spine'?R*F/.8:fit(R*.9),f:parts.map(q=>on(q)?0:1)},950)}parts.forEach(q=>{q.glow=0});return to({yaw:FACE[k][0]*s*rad,pit:FACE[k][1]*rad,t:p.c,D:k==='humerus'?p.r*F/.8:fit(p.r*(k==='scapula'?.8:1)),f:parts.map((_,j)=>j===i?0:1)},950)};
-home=()=>to({yaw:iso==='spine'?-62*rad:START[0],pit:START[1],...frameSet()},700);
-// ---- picking and gestures
-const fb=gl.createFramebuffer(),tx=gl.createTexture(),rb=gl.createRenderbuffer();
-const hit=(x,y)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,fb);draw(true);const k=cv.width/w,g=new Uint8Array(4),at=(a,c)=>{gl.readPixels(Math.round(a*k),Math.round(cv.height-c*k),1,1,gl.RGBA,gl.UNSIGNED_BYTE,g);return g[0]};let r=at(x,y);for(let q=4;!r&&q<=12;q+=4)for(let a=0;a<8&&!r;a++)r=at(x+q*Math.cos(a*.785),y+q*Math.sin(a*.785));gl.bindFramebuffer(gl.FRAMEBUFFER,null);return parts[r-1]};
-const pts=new Map();let moved=0,multi=false,gap=0;
-const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},span=()=>{const[a,c]=[...pts.values()];return Math.hypot(a[0]-c[0],a[1]-c[1])};
-cv.addEventListener('pointerdown',e=>{if(anim)return;cv.setPointerCapture(e.pointerId);if(!pts.size){moved=0;multi=false}pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){multi=true;gap=span()}});
-cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p){if(e.pointerType==='mouse'&&!anim){const q=hit(...xy(e));if(q!==hover){hover=q;parts.forEach(v=>{v.glow=q&&(v===q||(q.g==='spine'&&v.g==='spine'&&iso!=='spine'))?1:0});cv.style.cursor=q?'pointer':'grab'}ask()}return}
- const dx=e.clientX-p[0],dy=e.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1&&(moved>6||multi)){yaw+=dx*.008;pit=Math.max(-1.5,Math.min(1.5,pit+dy*.008))}else if(pts.size===2){const s=span();zoom=Math.max(.8,Math.min(4,zoom*s/(gap||1)));gap=s}ask()});
-const end=e=>{if(!pts.delete(e.pointerId))return;if(e.type==='pointerup'&&!pts.size&&!multi&&moved<=8){const p=hit(...xy(e));if(p)open(p.kind==='rib'||p.kind==='cart'?`rib-${p.n_}${p.side>0?'-left':''}`:p.g==='spine'?(iso==='spine'&&p.kind==='vert'?'spine-'+p.k:'spine'):p.k+(p.s<0?'-left':''));else ask()}};
-cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!shown)location.reload()});cv.addEventListener('webglcontextrestored',()=>location.reload());
-$('views').innerHTML=[['Anterior',0,0],['Posterior',180,0],['Lateral',-90,0],['Superior',0,85]].map(v=>`<button data-y="${v[1]}" data-p="${v[2]}">${v[0]}</button>`).join('');
-$('views').addEventListener('click',e=>{const d=e.target.dataset;if(d.y)to({yaw:d.y*rad,pit:d.p*rad,...frameSet()},600)});
-const size=()=>{w=stage.clientWidth;h=stage.clientHeight;const k=Math.min(devicePixelRatio||1,2.5),old=D0;cv.width=w*k;cv.height=h*k;{const g=frameSet();D0=g.D;if(old===1){D=D0;t=g.t}else if(!anim)D*=D0/old}
- gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,cv.width,cv.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,cv.width,cv.height);
- gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tx,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);gl.bindFramebuffer(gl.FRAMEBUFFER,null);draw(false)};
-const ro=new ResizeObserver(size);ro.observe(stage);size();$('msg').textContent='';
-// ---- spine and ribs arrive after the first picture is up
-const e=document.createElement('script');e.src='trunk-mesh.js';e.onerror=()=>{$('isohint').textContent='עמוד השדרה והצלעות לא נטענו. רעננו את הדף.'};e.onload=()=>{const T=self.TRUNK,b=Uint8Array.from(atob(T.data),c=>c.charCodeAt(0)),n=T.v,pos=Float32Array.from(new Int16Array(b.buffer,0,n*3),x=>x/T.scale),ao=b.subarray(n*6,n*7),ib=b.subarray(n*7),idx=new Uint32Array(T.t*3),nor=new Float32Array(n*3);
- for(const q of T.items)for(let i=q.f*3;i<(q.f+q.nf)*3;i++)idx[i]=ib[i*3]|ib[i*3+1]<<8|ib[i*3+2]<<16;
- for(let i=0;i<T.t*3;i+=3){const a=idx[i]*3,c=idx[i+1]*3,d=idx[i+2]*3,ux=pos[c]-pos[a],uy=pos[c+1]-pos[a+1],uz=pos[c+2]-pos[a+2],vx=pos[d]-pos[a],vy=pos[d+1]-pos[a+1],vz=pos[d+2]-pos[a+2],m=[uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx];for(const k of[a,c,d])for(let j=0;j<3;j++)nor[k+j]+=m[j]}
- const vao=mesh(pos,nor,ao,idx);for(const q of T.items){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=q.v;i<q.v+q.nv;i++)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],pos[i*3+j]);hi[j]=Math.max(hi[j],pos[i*3+j])}parts.push({k:q.k,kind:q.kind,n_:q.n,side:q.s,s:1,m:1,g:q.kind==='vert'||q.kind==='disc'?'spine':'ribs',vao,a:q.f*3,n:q.nf*3,lo,hi,c:lo.map((v,j)=>(v+hi[j])/2),fade:1,glow:0})}
- if(!shown)to({yaw,pit,...frameSet()},700)};document.head.append(e);
-}
-if(location.hash)read();
-}
-</script></body></html>
+:root{color-scheme:dark;--blue:#1a3aa8;--deep:#101a38;--panel:#17234a;--chip:#ffffff1c;--ink:#131a33;--y:#ffd23f}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--deep);color:#fff;font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}:focus-visible{outline:3px solid var(--y);outline-offset:2px}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:relative;height:56vh;height:56svh;min-height:390px;overflow:hidden;background:#141d36;user-select:none;-webkit-user-select:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#stage header{position:absolute;top:10px;left:14px;right:14px;pointer-events:none;text-shadow:0 1px 6px #000,0 0 2px #000}
+h1{margin:0;font-size:20px;line-height:1.25;font-weight:800}
+#now{direction:ltr;text-align:left;font-weight:500;line-height:1.35;margin-top:4px}#now b{display:inline-block;padding:3px 12px;border-radius:9px;background:var(--c);color:#0b1118;font-size:17px;font-weight:700;text-shadow:none;margin-bottom:3px}#now i{font-style:normal;color:#ffb45c;font-weight:700}#now div{font-size:14.5px}
+#rst{position:absolute;bottom:62px;right:8px;background:#fff;color:var(--ink);border-radius:22px;padding:0 16px;font-weight:700}
+#views{position:absolute;bottom:8px;inset-inline:6px;display:flex;justify-content:center;gap:6px;direction:ltr}#views button{background:#0b1118c9;border-radius:22px;padding:0 13px;font-size:14px;font-weight:500}
+#msg{position:absolute;bottom:62px;left:10px;right:10px;text-align:center;pointer-events:none;font-size:14px;text-shadow:0 1px 4px #000}
+#topics{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:auto auto auto 1.5fr;gap:6px;padding:8px 10px;background:var(--deep);box-shadow:0 6px 12px -8px #000}#topics button{background:var(--chip);border-radius:12px;font-weight:700;padding:0 8px;min-height:48px;line-height:1.15}#topics button[aria-pressed=true]{background:var(--y);color:#111}
+.pan,#quiz{padding:12px 16px 4px;max-width:900px;margin:auto}
+h2{margin:0 0 8px;font-size:23px;line-height:1.2;font-weight:800}h3{margin:16px 0 8px;font-size:18px;font-weight:700}p{margin:2px 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.row button{background:var(--chip);border-radius:11px;padding:0 14px;font-weight:500}.row button[aria-pressed=true]{background:#dfe7ff;color:#111;font-weight:700}.row .go{background:#fff;color:var(--ink);font-weight:700}
+.lay button{min-width:46px}.lay button[aria-pressed=true]{background:var(--y)}
+#jtabs{display:grid;grid-template-columns:repeat(5,1fr);direction:ltr;gap:4px;margin:0 -6px 10px}#jtabs button{background:var(--chip);border-radius:10px;font-weight:500;font-size:12.5px;line-height:1.15;padding:5px 1px;min-height:50px}#jtabs button[aria-pressed=true]{background:#dfe7ff;color:#111;font-weight:800}
+.ch{display:flex;flex-wrap:wrap;gap:7px;direction:ltr;margin:0 0 10px}.ch button{display:flex;align-items:center;gap:8px;background:var(--chip);border:2px solid transparent;border-radius:12px;padding:0 12px 0 10px;font-size:15px;font-weight:500;line-height:1.2;text-align:left}.ch button::before{content:'';flex:none;width:14px;height:14px;border-radius:5px;background:var(--c)}.ch button[aria-pressed=true]::before{background:#14202b}.ch button[aria-pressed=true]{background:var(--c);color:#0b1118;border-color:#fff;font-weight:700}
+.card{border-inline-start:6px solid var(--c,#efe3c6);background:var(--panel);border-radius:10px;padding:10px 14px;margin:2px 0 12px}.card>b{display:block;direction:ltr;text-align:right;font-size:18px}.card i{font-style:normal;color:#ffb45c;font-weight:700}.card .row{margin:8px 0 0}
+.mv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px;direction:ltr}.mv button{background:var(--chip);border-radius:12px;padding:8px;line-height:1.25}.mv b{display:block;font-size:16px;font-weight:700}.mv span{font-size:14px;direction:rtl;display:block}.mv button[aria-pressed=true]{background:#dfe7ff;color:#111}
+#sl{direction:ltr;margin:4px 0}#rng{width:100%;height:44px;accent-color:var(--y)}
+.mus{display:grid;gap:8px}.mus button{display:flex;align-items:center;gap:10px;text-align:start;background:var(--chip);border-radius:12px;padding:9px 13px;line-height:1.3}.mus i{flex:none;width:16px;height:32px;border-radius:5px}.mus b{display:block;font-size:17px;direction:ltr;text-align:right}.mus span{font-size:15px}
+.fact{border-inline-start:6px solid var(--c);padding:2px 12px;margin:0 0 14px}.fact b{display:block;font-size:17px;font-weight:700}.fact ul{margin:2px 0;padding-inline-start:20px}.cls{background:var(--panel);border-radius:12px;padding:10px 14px;margin:0 0 14px}.cls b{display:block}
+#step{display:flex;justify-content:space-between;gap:8px;direction:ltr;margin:4px 0 12px}#step button{background:var(--chip);border-radius:11px;padding:0 12px;max-width:49%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul{margin:4px 0 12px;padding-inline-start:20px}bdi.n{white-space:nowrap}
+#bones{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}#bones button{background:#fff;color:var(--ink);border-radius:14px;padding:13px;text-align:start;line-height:1.3}#bones b{display:block;font-size:19px;font-weight:800;direction:ltr;text-align:right}#bones span{display:block;font-size:15px}
+#ribs{display:flex;flex-wrap:wrap;gap:7px;direction:ltr;justify-content:flex-end}#ribs button{background:var(--chip);border-radius:22px;padding:0 14px}
+small{display:block;padding:10px 16px 34px;max-width:900px;margin:auto;font-size:13px;color:#b9c6f2}small a{color:#fff}
+#open{position:fixed;inset:0;z-index:5;display:grid;grid-template-rows:52px minmax(0,1fr);background:#10266f;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}#open.on{opacity:1;visibility:visible}#open nav{display:flex;align-items:center;padding:0 10px}#back{background:#fff;color:var(--ink);font-weight:700;border-radius:22px;padding:0 18px;min-height:40px}#frame,#frame iframe{width:100%;height:100%;border:0;display:block}
+@media(min-width:960px){main{display:grid;grid-template-columns:minmax(0,1fr) 470px}#stage{height:100vh;position:sticky;top:0}h1{font-size:28px}}
+</style></head><body><main id="main">
+<section id="stage" aria-label="גוף תלת־ממדי: עצמות, שרירי הגב, מפרקי הכתף ורצועות"><canvas id="gl"></canvas><header><h1 id="title">אנטומיה א - גו וגף עליון</h1><div id="now" role="status"></div></header><button id="rst" hidden>חזרה למנוחה</button><div id="msg" role="status">טוען את העצמות…</div><div id="views"></div></section>
+<div id="side_">
+<nav id="topics" aria-label="מה להציג"><button data-t="all">הכול</button><button data-t="bones">עצמות</button><button data-t="muscles">שרירים</button><button data-t="joints">מפרקים ורצועות</button></nav>
+<div class="pan" id="pAll"><p>עצמות, שרירים, מפרקים ורצועות יחד. לחצו על כל דבר בדגם כדי לראות מה הוא, או בחרו נושא כדי לבודד אותו.</p><div id="info"></div></div>
+<div class="pan" id="pBones"><h2>עצמות</h2><div class="row" id="sets"></div><p id="isohint"></p><div class="row"><button class="go" id="go" hidden>לפתוח את הדגם המפורט</button></div></div>
+<div class="pan" id="pMus">
+<div id="mHome"><h2 id="lt"></h2><p id="ld"></p><div class="row lay" id="layers" role="group" aria-label="שכבות"></div><div class="row"><button id="under">עם השכבות שמתחת</button><button id="color">צבע לכל שריר</button></div><div class="mus" id="list"></div></div>
+<div id="mOne" hidden><div class="row"><button class="go" id="mBack">→ כל השרירים</button></div><h2 id="mn"></h2><p id="mh" style="font-weight:700"></p><div class="row" id="mode"><button data-m="muscle">השריר</button><button data-m="att">תחל ואחז על העצם</button></div><div class="row" id="parts" role="group" aria-label="חלקי השריר"></div><p id="atth">אדום: תחל. כחול: אחז. סובבו את הדגם כדי לראות את כל האזורים.</p><div id="mfacts"></div><div id="step"><button id="prev"></button><button id="next"></button></div></div>
+<h3>תצוגה</h3><div class="row" id="mside"><button data-s="0">שני הצדדים</button><button data-s="-1">Right</button><button data-s="1">Left</button></div><div class="row" id="bn"><button data-b="all">כל העצמות</button><button data-b="own">רק העצמות של השריר</button><button data-b="none">בלי עצמות</button></div></div>
+<div class="pan" id="pJo"><div id="jtabs" role="group" aria-label="מפרקים"></div><div id="jOver"><p>כל מפרקי הכתף, בשני צידי הגוף. בחרו מפרק, או לחצו על רצועה בדגם.</p><div class="row"><button class="go" id="spj">מפרקים ורצועות של עמוד השדרה</button></div></div>
+<div id="jOne"><div class="row" id="gen"></div><div id="sts"></div><div class="card" id="desc" role="status" hidden></div><h3 id="mvh">תנועות</h3><div id="mvs"></div><div id="sl" hidden><input id="rng" type="range" min="-100" max="100" value="0" aria-label="שליטה ידנית בתנועה"></div><p id="mvn"></p><div id="facts"></div></div>
+<h3>תצוגה</h3><div class="row" id="jside"><button data-s="0">שני הצדדים</button><button data-s="-1">Right</button><button data-s="1">Left</button></div><div class="row"><button id="around">בית החזה מסביב</button><button id="ghost">צל של מצב המנוחה</button></div></div>
+<section id="quiz"><h2>דגמים מפורטים</h2><div id="bones"></div><h3>צלעות</h3><p>כל צלע נפתחת לבד, עם החיבור שלה לחוליות.</p><div id="ribs"></div></section>
+<small>העצמות והשרירים הם של אדם אמיתי, ממאגר <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html">BodyParts3D</a>, © The Database Center for Life Science, ברישיון CC BY-SA 2.1 Japan, אחרי פישוט והחלקה. הכתף השמאלית היא תמונת ראי של הימנית. ה־Spinalis capitis, הרצועות, הקפסולות, הדיסקים והבורסות של הכתף, וגם הרצועות וחוט השדרה בדגם של עמוד השדרה, הם שחזור שנבנה על העצמות האלה. מקומות החיבור של רצועות הכתף לפי <a href="https://www.z-anatomy.com/">Z-Anatomy</a> (CC BY-SA 4.0). נקודות החיבור והעצבוב של השרירים לפי <a href="https://medicine.uams.edu/neuroscience/education/medical-school-courses/human-structure-module/anatomy-tables/muscle-tables/muscles-of-the-back-region/">טבלת השרירים של UAMS</a>. גבולות האזורים מקורבים, והזוויות בתנועות הן להמחשה. האתר נועד ללימוד.</small>
+</div></main>
+<div id="open" role="dialog" aria-modal="true" aria-label="דגם מפורט"><nav><button id="back">→ חזרה לדגם</button></nav><div id="frame"></div></div>
+<script src="texts.js"></script><script src="home.js"></script>
+</body></html>
