@@ -11,7 +11,7 @@ const DEEP=['sc_cap','ac_cap','gh_cap','sc_costo','sc_disc','ac_disc','gh_lab','
 for(const[k,m]of Object.entries(MU))for(const q of m.p)OWN[q[0]]=k;
 // ---- state
 let topic='all',tap=null,solo=null,iso='all';
-let nl=true,near=false,layer=0,under=false,color=true,cur='',part='',mode='muscle',mside=0,mbones='all';
+let nl=true,layer=0,under=false,color=true,cur='',part='',mode='muscle',mside=0,mbones='all';
 let jn='',sel='',surf=0,jside=0,axis=0,mt=0,mgoal=0,pend=null,around=true,ghostOn=true,axisOn=false,spd=0,op=0,opg=0,opk='open_sc';
 let w=1,h=1,yaw=200*rad,pit=6*rad,t=[-1.6,80,0],D=2400,zoom=1,cam=null,queued=false,last=0,level=0,slow=0,MID=-3.25;const F=4.2,inst=[],by={};
 let ask=()=>{},go=()=>{},sync=()=>{},fbox=()=>{},focus=()=>Promise.resolve(),marks=()=>{};
@@ -42,14 +42,14 @@ const NU=new Set(['sps']),NC='#ff7bd0',withN=()=>topic==='muscles'&&NU.has(cur)&
 const showM=o=>{if(mside&&o.side!==mside)return false;const m=MU[o.m];if(cur)return o.m===cur&&(!part||o.k===part);if(!layer)return m.l<7;return m.l===layer||under&&m.l>layer&&m.l<7},ORD=Object.keys(MU);
 const muUI=()=>{const m=MU[cur];$('mHome').hidden=!!cur;$('mOne').hidden=!cur;$('bn').children[1].hidden=!cur;press('mside',d=>+d.s===mside);press('bn',d=>d.b===mbones);
  if(!cur){press('layers',d=>+d.l===layer);$('ln').innerHTML=layer?(LAY[layer][2]||'').replace(/[CTL]\d+(–[CTL]?\d+)|\d–\d/g,x=>`<bdi dir="ltr" class="n">${x}</bdi>`):'';[$('lt').textContent,$('ld').innerHTML]=layer?LAY[layer]:['שרירי הגב','לחצו על שריר כדי לפתוח אותו לבד, או בחרו שכבה.'];$('under').hidden=!layer||layer>5;$('under').setAttribute('aria-pressed',under);$('color').setAttribute('aria-pressed',color);$('list').innerHTML=ORD.filter(k=>layer?MU[k].l===layer:MU[k].l<7).map(k=>`<button data-k="${k}"><i style="background:${MU[k].c}"></i><span><b>${MU[k].n}</b>${MU[k].h||''}${layer?'':(MU[k].h?', ':'')+'שכבה '+MU[k].l}</span></button>`).join('');return}
- $('mn').innerHTML=`<bdi>${m.n}</bdi>`;$('mh').textContent=(m.h?m.h+', ':'')+(m.l<7?'שכבה '+m.l:'שרירים קטנים');press('mode',d=>d.m===mode);$('nlr').hidden=!NU.has(cur);$('nlt').setAttribute('aria-pressed',nl);$('nlz').setAttribute('aria-pressed',near);$('atth').hidden=mode!=='att';$('parts').hidden=m.p.length<2;$('parts').innerHTML=m.p.length<2?'':[['','כל השריר'],...m.p].map(q=>`<button data-p="${q[0]}" aria-pressed="${q[0]===part}">${q[1]}</button>`).join('');
+ $('mn').innerHTML=`<bdi>${m.n}</bdi>`;$('mh').textContent=(m.h?m.h+', ':'')+(m.l<7?'שכבה '+m.l:'שרירים קטנים');press('mode',d=>d.m===mode);$('nlr').hidden=!NU.has(cur);$('nlt').setAttribute('aria-pressed',nl);$('atth').hidden=mode!=='att';$('parts').hidden=m.p.length<2;$('parts').innerHTML=m.p.length<2?'':[['','כל השריר'],...m.p].map(q=>`<button data-p="${q[0]}" aria-pressed="${q[0]===part}">${q[1]}</button>`).join('');
  const ps=m.p.filter(q=>!part||q[0]===part),li=i=>ps.length<2?`<div>${ps[0][i]}</div>`:'<ul>'+ps.map(q=>`<li><b style="display:inline;font-size:16px"><bdi>${q[1]}</bdi>:</b> ${q[i]}</li>`).join('')+'</ul>',pa=ps.filter(q=>q[4]).map(q=>`<bdi>${q[1]}</bdi>: ${q[4]}`),act=part&&pa.length?pa:[...m.a,...pa];
  $('mfacts').innerHTML=`<div class="fact" style="--c:#f0483e"><b>תחל (Origin)</b>${li(2)}</div><div class="fact" style="--c:#4f8dff"><b>אחז (Insertion)</b>${li(3)}</div><div class="fact" style="--c:#38c47c"><b>תנועות</b><ul>${act.map(a=>`<li>${a}</li>`).join('')}</ul></div><div class="fact" style="--c:#e0b92a"><b>עצבוב</b><div>${m.nv}</div></div>${m.s?`<div class="cls"><b>מהשיעור</b>${m.s}</div>`:''}${m.jm?`<div class="cls"><b>הקפיצות</b>${m.jm}</div>`:''}${m.vr?`<div class="cls"><b>משתנה מאדם לאדם</b>${m.vr}</div>`:''}${m.df?`<div class="cls"><b>השיעור מול הספרים</b>${m.df}</div>`:''}${NU.has(cur)?`<div class="cls"><b style="color:${NC}"><bdi>Nuchal ligament</bdi> (רצועת העורף)</b>${NUT}</div>`:''}${m.x?`<div class="cls"><b>על המודל</b>${m.x}</div>`:''}`.replace(/[CTL]\d+(–[CTL]?\d+)|\d–\d/g,x=>`<bdi dir="ltr" class="n">${x}</bdi>`);
  const g=ORD.filter(k=>m.l===7||MU[k].l<7),i=g.indexOf(cur),a=g[i-1],b=g[i+1];for(const[id,k,x]of[['prev',a,'‹ '],['next',b,'']]){$(id).style.visibility=k?'':'hidden';$(id).textContent=k?x+MU[k].n+(id==='next'?' ›':''):'';$(id).dataset.k=k||''}};
-const openM=k=>{cur=k;part='';nl=true;near=false;tap=null;if(!k){mode='muscle';if(mbones==='own')mbones='all'}marks();ui();go();up()};
+const openM=k=>{cur=k;part='';nl=true;tap=null;if(!k){mode='muscle';if(mbones==='own')mbones='all'}marks();ui();go();up()};
 $('layers').innerHTML=[0,1,2,3,4,5,6,7].map(i=>`<button data-l="${i}">${i?i<7?i:'נוספים':'הכול'}</button>`).join('');$('layers').onclick=e=>{if(e.target.dataset.l){layer=+e.target.dataset.l;ui();go();up()}};
 $('list').onclick=e=>{const b=e.target.closest('button');if(b)openM(b.dataset.k)};$('under').onclick=()=>{under=!under;ui();ask()};$('color').onclick=()=>{color=!color;ui();ask()};$('mBack').onclick=()=>openM('');for(const i of['prev','next'])$(i).onclick=()=>openM($(i).dataset.k);
-$('nlt').onclick=()=>{nl=!nl;near=false;ui();go();up()};$('nlz').onclick=()=>{near=!near;nl=true;ui();go();up()};
+$('nlt').onclick=()=>{nl=!nl;ui();go();up()};
 $('mode').onclick=e=>{if(e.target.dataset.m){mode=e.target.dataset.m;marks();ui();ask();up()}};$('parts').onclick=e=>{if('p'in e.target.dataset){part=e.target.dataset.p;marks();ui();go();up()}};$('mside').onclick=e=>{if(e.target.dataset.s){mside=+e.target.dataset.s;marks();ui();go();up()}};$('bn').onclick=e=>{if(e.target.dataset.b){mbones=e.target.dataset.b;ui();ask();up()}};
 // ---- joints
 const jj=()=>J[jn],fs=()=>jside||-1;
@@ -190,7 +190,6 @@ const fit=(l,pad=1.08)=>{const[lo,hi]=l.length?box(l):[[-200,-300,-80],[200,470,
 const goal=()=>{const m=c=>fs()===1?[MID-c[0],c[1],c[2]]:c,s=fs()===1?-1:1,at=(c,r,y,p)=>({t:m(c),D:dist(r),yaw:y*s*rad,pit:p*rad});
  if(topic==='all')return{...fit(inst.filter(o=>o.fam==='bone'),1.0),yaw:200*rad,pit:6*rad};
  if(topic==='bones')return{...fit(inst.filter(o=>o.fam==='bone'&&SETS[iso][1](o))),yaw:(iso==='spine'?-62:iso==='scapula'?170:-14)*rad,pit:8*rad};
- if(withN()&&near&&by.nuchal)return{...fit([{lo:[-24,226,-54],hi:[21,274,-14]}],1),yaw:(mside===-1?152:208)*rad,pit:16*rad};
  if(topic==='muscles'){const l=inst.filter(o=>o.fam==='mus'&&showM(o)||o.fam==='nuchal'&&withN()),wide=!cur&&(!layer||layer>4||under)&&layer<7,f=wide?fit([{lo:[layer>4?-140:-175,layer>4?-290:-300,-75],hi:[layer>4?138:172,layer?385:470,60]}],1.02):fit(l,1.18),v=cur?MU[cur].v:[180,layer===7?0:4];return{...f,yaw:(mside===-1?360-v[0]:v[0])*rad,pit:v[1]*rad}}
  const j=jj();if(!j)return{t:[MID/2,168,0],D:dist(158),yaw:-10*rad,pit:8*rad};
  if(axisOn){const q=j.m[pend?pend.a:axis],b=q[8],wide=!jside&&!(q[6]>30&&q[6]<150);return wide?{t:[MID/2,b[1],b[2]],D:dist(Math.abs(b[0]-MID/2)+b[3]*.62),yaw:q[6]*rad,pit:q[7]*rad}:at(b,b[3]*.92,q[6],q[7])}
