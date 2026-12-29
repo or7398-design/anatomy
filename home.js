@@ -11,7 +11,7 @@ const DEEP=['sc_cap','ac_cap','gh_cap','sc_costo','sc_disc','ac_disc','gh_lab','
 for(const[k,m]of Object.entries(MU))for(const q of m.p)OWN[q[0]]=k;
 // ---- state
 let topic='all',tap=null,solo=null,iso='all';
-let layer=0,under=false,color=true,cur='',part='',mode='muscle',mside=0,mbones='all';
+let nl=true,near=false,layer=0,under=false,color=true,cur='',part='',mode='muscle',mside=0,mbones='all';
 let jn='',sel='',surf=0,jside=0,axis=0,mt=0,mgoal=0,pend=null,around=true,ghostOn=true,axisOn=false,spd=0,op=0,opg=0,opk='open_sc';
 let w=1,h=1,yaw=200*rad,pit=6*rad,t=[-1.6,80,0],D=2400,zoom=1,cam=null,queued=false,last=0,level=0,slow=0,MID=-3.25;const F=4.2,inst=[],by={};
 let ask=()=>{},go=()=>{},sync=()=>{},fbox=()=>{},focus=()=>Promise.resolve(),marks=()=>{};
@@ -38,16 +38,18 @@ const LIMB={cla:['Clavicle','clavicle'],sca:['Scapula','scapula'],hum:['Humerus'
 const boneInfo=o=>{const L=o.side===1?'-left':'',m=/^R(\d+)([RL])$/.exec(o.k),c=/^C([RL])(\d)$/.exec(o.k);if(LIMB[o.k])return[LIMB[o.k][0],LIMB[o.k][1]+L];if(o.k==='rib1'||m){const n=m?m[1]:1,s=m?m[2]==='L':o.side===1;return['Rib '+n,'rib-'+n+(s?'-left':'')]}if(o.k==='car1'||c){const n=c?c[2]:1,s=c?c[1]==='L':o.side===1;return['Costal cartilage '+n,'rib-'+n+(s?'-left':'')]}
  if(o.g==='spine')return o.k==='disc'?['Intervertebral discs','spine']:[o.k==='S'?'Sacrum':o.k,'spine-'+o.k];return[{man:'Manubrium',ST2:'Body of sternum',ST3:'Xiphoid process',occ:'Occipital bone',tempR:'Temporal bone',tempL:'Temporal bone',parR:'Parietal bone',parL:'Parietal bone',hipR:'Hip bone',hipL:'Hip bone'}[o.k]||o.k,o.g==='sternum'?'sternum':'']};
 // ---- muscles: which are shown, and their panel
+const NU=new Set(['sps']),NC='#ff7bd0',withN=()=>topic==='muscles'&&NU.has(cur)&&nl;// muscles that are opened together with the nuchal ligament
 const showM=o=>{if(mside&&o.side!==mside)return false;const m=MU[o.m];if(cur)return o.m===cur&&(!part||o.k===part);if(!layer)return m.l<7;return m.l===layer||under&&m.l>layer&&m.l<7},ORD=Object.keys(MU);
 const muUI=()=>{const m=MU[cur];$('mHome').hidden=!!cur;$('mOne').hidden=!cur;$('bn').children[1].hidden=!cur;press('mside',d=>+d.s===mside);press('bn',d=>d.b===mbones);
  if(!cur){press('layers',d=>+d.l===layer);$('ln').innerHTML=layer?(LAY[layer][2]||'').replace(/[CTL]\d+(–[CTL]?\d+)|\d–\d/g,x=>`<bdi dir="ltr" class="n">${x}</bdi>`):'';[$('lt').textContent,$('ld').innerHTML]=layer?LAY[layer]:['שרירי הגב','לחצו על שריר כדי לפתוח אותו לבד, או בחרו שכבה.'];$('under').hidden=!layer||layer>5;$('under').setAttribute('aria-pressed',under);$('color').setAttribute('aria-pressed',color);$('list').innerHTML=ORD.filter(k=>layer?MU[k].l===layer:MU[k].l<7).map(k=>`<button data-k="${k}"><i style="background:${MU[k].c}"></i><span><b>${MU[k].n}</b>${MU[k].h||''}${layer?'':(MU[k].h?', ':'')+'שכבה '+MU[k].l}</span></button>`).join('');return}
- $('mn').innerHTML=`<bdi>${m.n}</bdi>`;$('mh').textContent=(m.h?m.h+', ':'')+(m.l<7?'שכבה '+m.l:'שרירים קטנים');press('mode',d=>d.m===mode);$('atth').hidden=mode!=='att';$('parts').hidden=m.p.length<2;$('parts').innerHTML=m.p.length<2?'':[['','כל השריר'],...m.p].map(q=>`<button data-p="${q[0]}" aria-pressed="${q[0]===part}">${q[1]}</button>`).join('');
+ $('mn').innerHTML=`<bdi>${m.n}</bdi>`;$('mh').textContent=(m.h?m.h+', ':'')+(m.l<7?'שכבה '+m.l:'שרירים קטנים');press('mode',d=>d.m===mode);$('nlr').hidden=!NU.has(cur);$('nlt').setAttribute('aria-pressed',nl);$('nlz').setAttribute('aria-pressed',near);$('atth').hidden=mode!=='att';$('parts').hidden=m.p.length<2;$('parts').innerHTML=m.p.length<2?'':[['','כל השריר'],...m.p].map(q=>`<button data-p="${q[0]}" aria-pressed="${q[0]===part}">${q[1]}</button>`).join('');
  const ps=m.p.filter(q=>!part||q[0]===part),li=i=>ps.length<2?`<div>${ps[0][i]}</div>`:'<ul>'+ps.map(q=>`<li><b style="display:inline;font-size:16px"><bdi>${q[1]}</bdi>:</b> ${q[i]}</li>`).join('')+'</ul>',pa=ps.filter(q=>q[4]).map(q=>`<bdi>${q[1]}</bdi>: ${q[4]}`),act=part&&pa.length?pa:[...m.a,...pa];
- $('mfacts').innerHTML=`<div class="fact" style="--c:#f0483e"><b>תחל (Origin)</b>${li(2)}</div><div class="fact" style="--c:#4f8dff"><b>אחז (Insertion)</b>${li(3)}</div><div class="fact" style="--c:#38c47c"><b>תנועות</b><ul>${act.map(a=>`<li>${a}</li>`).join('')}</ul></div><div class="fact" style="--c:#e0b92a"><b>עצבוב</b><div>${m.nv}</div></div>${m.s?`<div class="cls"><b>מהשיעור</b>${m.s}</div>`:''}${m.jm?`<div class="cls"><b>הקפיצות</b>${m.jm}</div>`:''}${m.vr?`<div class="cls"><b>משתנה מאדם לאדם</b>${m.vr}</div>`:''}${m.df?`<div class="cls"><b>השיעור מול הספרים</b>${m.df}</div>`:''}${m.x?`<div class="cls"><b>על המודל</b>${m.x}</div>`:''}`.replace(/[CTL]\d+(–[CTL]?\d+)|\d–\d/g,x=>`<bdi dir="ltr" class="n">${x}</bdi>`);
+ $('mfacts').innerHTML=`<div class="fact" style="--c:#f0483e"><b>תחל (Origin)</b>${li(2)}</div><div class="fact" style="--c:#4f8dff"><b>אחז (Insertion)</b>${li(3)}</div><div class="fact" style="--c:#38c47c"><b>תנועות</b><ul>${act.map(a=>`<li>${a}</li>`).join('')}</ul></div><div class="fact" style="--c:#e0b92a"><b>עצבוב</b><div>${m.nv}</div></div>${m.s?`<div class="cls"><b>מהשיעור</b>${m.s}</div>`:''}${m.jm?`<div class="cls"><b>הקפיצות</b>${m.jm}</div>`:''}${m.vr?`<div class="cls"><b>משתנה מאדם לאדם</b>${m.vr}</div>`:''}${m.df?`<div class="cls"><b>השיעור מול הספרים</b>${m.df}</div>`:''}${NU.has(cur)?`<div class="cls"><b style="color:${NC}"><bdi>Nuchal ligament</bdi> (רצועת העורף)</b>${NUT}</div>`:''}${m.x?`<div class="cls"><b>על המודל</b>${m.x}</div>`:''}`.replace(/[CTL]\d+(–[CTL]?\d+)|\d–\d/g,x=>`<bdi dir="ltr" class="n">${x}</bdi>`);
  const g=ORD.filter(k=>m.l===7||MU[k].l<7),i=g.indexOf(cur),a=g[i-1],b=g[i+1];for(const[id,k,x]of[['prev',a,'‹ '],['next',b,'']]){$(id).style.visibility=k?'':'hidden';$(id).textContent=k?x+MU[k].n+(id==='next'?' ›':''):'';$(id).dataset.k=k||''}};
-const openM=k=>{cur=k;part='';tap=null;if(!k){mode='muscle';if(mbones==='own')mbones='all'}marks();ui();go();up()};
+const openM=k=>{cur=k;part='';nl=true;near=false;tap=null;if(!k){mode='muscle';if(mbones==='own')mbones='all'}marks();ui();go();up()};
 $('layers').innerHTML=[0,1,2,3,4,5,6,7].map(i=>`<button data-l="${i}">${i?i<7?i:'נוספים':'הכול'}</button>`).join('');$('layers').onclick=e=>{if(e.target.dataset.l){layer=+e.target.dataset.l;ui();go();up()}};
 $('list').onclick=e=>{const b=e.target.closest('button');if(b)openM(b.dataset.k)};$('under').onclick=()=>{under=!under;ui();ask()};$('color').onclick=()=>{color=!color;ui();ask()};$('mBack').onclick=()=>openM('');for(const i of['prev','next'])$(i).onclick=()=>openM($(i).dataset.k);
+$('nlt').onclick=()=>{nl=!nl;near=false;ui();go();up()};$('nlz').onclick=()=>{near=!near;nl=true;ui();go();up()};
 $('mode').onclick=e=>{if(e.target.dataset.m){mode=e.target.dataset.m;marks();ui();ask();up()}};$('parts').onclick=e=>{if('p'in e.target.dataset){part=e.target.dataset.p;marks();ui();go();up()}};$('mside').onclick=e=>{if(e.target.dataset.s){mside=+e.target.dataset.s;marks();ui();go();up()}};$('bn').onclick=e=>{if(e.target.dataset.b){mbones=e.target.dataset.b;ui();ask();up()}};
 // ---- joints
 const jj=()=>J[jn],fs=()=>jside||-1;
@@ -67,9 +69,9 @@ $('jside').onclick=e=>{if(e.target.dataset.s){jside=+e.target.dataset.s;ui();go(
 const say=()=>{const n=$('now');n.textContent='';const add=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.style.setProperty('--c',c);n.append(e);return e},ends=s=>{const q=ST[s][2]?.filter(Boolean);if(q&&q.length){const i=document.createElement('i');i.textContent=[...new Set(q)].join('  –  ');add('div','').append(i)}};
  $('title').textContent=topic==='joints'&&jn?jj().n:topic==='muscles'&&layer&&!cur?LAY[layer][0]:'אנטומיה א - גו וגף עליון';$('title').dir=topic==='joints'&&jn?'ltr':'rtl';
  if(tap){const[a,c]=tapName(tap);add('b',a,c);if(ST[tap.k])ends(tap.k);return}
- if(topic==='muscles'&&cur){add('b',MU[cur].n+(part?', '+MU[cur].p.find(q=>q[0]===part)[1]:''),MU[cur].c)}
+ if(topic==='muscles'&&cur){add('b',MU[cur].n+(part?', '+MU[cur].p.find(q=>q[0]===part)[1]:''),MU[cur].c);if(withN()&&by.nuchal)add('b','Nuchal ligament',NC)}
  if(topic==='joints'&&jn){const j=jj(),g=pend?pend.g:mgoal,a=pend?pend.a:axis;if(sel){add('b',ST[sel][0],HX[sel]);ends(sel)}if(axisOn&&g)add(sel?'div':'b',j.m[a][g>0?0:3],'#dfe7ff');else if(surf){add('b','Articular surfaces','#7db8f0');add('div',{sc:'Sternal articular facet of clavicle  –  Manubrium and first costal cartilage',ac:'Acromial articular facet of clavicle  –  Acromion',gh:'Glenoid fossa  –  Head of humerus'}[jn])}}};
-const tapName=o=>o.fam==='mus'?[MU[o.m].n,'#ffd23f']:o.fam==='joint'?[ST[o.k][0],HX[o.k]]:[boneInfo(o)[0],'#efe3c6'];
+const tapName=o=>o.fam==='nuchal'?['Nuchal ligament',NC]:o.fam==='mus'?[MU[o.m].n,'#ffd23f']:o.fam==='joint'?[ST[o.k][0],HX[o.k]]:[boneInfo(o)[0],'#efe3c6'];
 const infoUI=()=>{const b=$('info');b.innerHTML='';if(!tap)return;const o=tap,[n,c]=tapName(o),d=document.createElement('div');d.className='card';d.style.setProperty('--c',c);let tx='',bt='',fn;
  if(o.fam==='mus'){const m=MU[o.m];tx=(m.h?m.h+', ':'')+(m.l<7?'שכבה '+m.l:'שרירים קטנים')+'<br>'+m.a.join(', ');bt='לפתוח את השריר';fn=()=>{location.hash='muscles';read();openM(o.m)}}
  else if(o.fam==='joint'){tx=bd(ST[o.k][1]);bt='לפתוח ב־'+J[JOF[o.k]].n;fn=()=>{location.hash='joints';read();pick(o.k)}}
@@ -77,7 +79,7 @@ const infoUI=()=>{const b=$('info');b.innerHTML='';if(!tap)return;const o=tap,[n
  d.innerHTML=`<b>${n}</b>${tx}`;if(bt){const r=document.createElement('div');r.className='row';const x=document.createElement('button');x.className='go';x.textContent=bt;x.onclick=fn;r.append(x);d.append(r)}b.append(d)};
 const ui=()=>{for(const k in TOP)$(TOP[k]).hidden=k!==topic;press('topics',d=>d.t===topic);$('quiz').hidden=topic==='muscles'||topic==='joints';$('rst').hidden=!(topic==='joints'&&axisOn);press('sets',d=>d.s===iso);$('isohint').textContent=SETS[iso][2];$('go').hidden=!SETS[iso][3];infoUI();muUI();joUI();say();sync()};
 $('views').innerHTML=[['Anterior',0,4],['Lateral',88,4],['Posterior',180,4],['Superior',0,82]].map(v=>`<button data-y="${v[1]}" data-p="${v[2]}">${v[0]}</button>`).join('');
-const load=(src,then,what)=>{const s=document.createElement('script');s.src=src;s.onload=then;s.onerror=()=>{$('msg').textContent=what+' לא נטענו. רעננו את הדף.'};document.head.append(s)};
+const load=(src,then,what)=>{const s=document.createElement('script');s.src=src;s.onload=then;s.onerror=()=>{if($('msg'))$('msg').textContent=what+' לא נטענו. רעננו את הדף.'};document.head.append(s)};
 // ---- the scene
 const gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});ui();
 if(!gl)$('msg').textContent='התצוגה התלת־ממדית לא נתמכת בדפדפן הזה. אפשר לפתוח דגמים מהרשימה למטה.';else{
@@ -133,7 +135,7 @@ else{// collagen: wavy pearl-white bundles along the fibres
  else if(kind==4){float a=ns(q*.5),d=ns(q*1.7);c=mix(vec3(.72,.78,.78),vec3(.90,.92,.88),a*.6+d*.4);bh=a*.14+f2*.08;rough=.27;sp=.055;ss=vec3(.05,.07,.07);}
  else{float a=ns(q*.16),ve=smoothstep(.03,.0,abs(ns(q*.24)-.5));c=mix(vec3(.72,.66,.60),vec3(.86,.83,.79),a);c=mix(c,vec3(.66,.28,.24),ve*.4);bh=a*.5;rough=.16;sp=.065;ss=vec3(.14,.07,.05);}
  c=mix(c*vec3(.62,.50,.42),c,smoothstep(.05,.75,cav));}
-if(tint.a>0.)c=mix(c,tint.rgb*(.50+.62*dot(c,vec3(.33))),tint.a);
+if(tint.a>0.)c=mix(c,tint.rgb*(.50+.62*dot(c,vec3(.33))),tint.a);if(kind==2)c=mix(c,mA*(.7+.4*dot(c,vec3(.33))),smoothstep(.15,.6,M.x)*mo*.92);
 vec3 dx=dFdx(W),dy=dFdy(W),r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);vec3 g=sign(det)*(dFdx(bh)*r1+dFdy(bh)*r2);vec3 n0=n;n=normalize(abs(det)*n-g*.55);
 // shadow and ambient occlusion
 float oc=texture(ao,gl_FragCoord.xy/sz).r,lit=0.;float bias=.0012+.004*(1.-max(0.,dot(n0,KL)));for(int i=0;i<9;i++){float a=float(i)*2.4+ign*6.2832,r=sqrt((float(i)+.5)/9.)*1.1/Rf;lit+=texture(sh,vec3(S.xy+vec2(cos(a),sin(a))*r,S.z-bias));}lit/=9.;
@@ -169,10 +171,10 @@ const relOf=(o,P)=>{if(o.A===o.B||!o.c||P===REST)return null;return P.rel[o.A+o.
 // ---- what each topic shows
 const box=l=>{const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const o of l)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],o.lo[i]);hi[i]=Math.max(hi[i],o.hi[i])}return[lo,hi]};
 const GIRD=['sc_ant','sc_post','sc_inter','sc_costo','ac_lig','conoid','trapezoid','ac_cap','sc_cap','ca_lig','gh_cap','ch_lig','ghl_s','ghl_m','ghl_i','bic','th_lig'];
-const sees=o=>{if(solo)return solo(o);const B=o.fam==='bone';
+const sees=o=>{if(solo)return solo(o);if(o.fam==='nuchal')return withN();const B=o.fam==='bone';
  if(topic==='all')return B||(o.fam==='mus'?MU[o.m].l<7:!INNER.includes(o.k));
  if(topic==='bones')return B&&SETS[iso][1](o);
- if(topic==='muscles'){if(o.fam==='mus')return showM(o);if(!B||mbones==='none')return false;if(mbones==='own'&&cur)return inst.some(q=>q.fam==='mus'&&showM(q)&&q.bones.has(o));return o.g!=='limb'||(cur?MU[cur].l:layer)<=2}
+ if(topic==='muscles'){if(o.fam==='mus')return showM(o);if(!B||mbones==='none')return false;if(mbones==='own'&&cur)return inst.some(q=>q.fam==='mus'&&showM(q)&&q.bones.has(o))||withN()&&(o.k==='occ'||/^C[1-6]$/.test(o.k));return o.g!=='limb'||(cur?MU[cur].l:layer)<=2}
  if(o.fam==='mus')return false;const j=jj(),thorax=B&&o.g!=='limb';
  if(B){if(o.g==='skull'||o.g==='hip')return false;if(sel==='subscap'&&thorax||surf&&jn==='ac'&&thorax&&o.k!=='man')return false;return around||!thorax||(jn==='sc'||!jn)&&['man','car1','rib1'].includes(o.k)}
  if(jside&&o.side!==jside)return false;if(!j)return!INNER.includes(o.k)&&o.t!=='mus';if(o.k===sel)return true;if(DEEP.includes(sel))return sel==='sheath'&&o.k==='bic';if(surf||o.t==='mus')return false;
@@ -188,7 +190,8 @@ const fit=(l,pad=1.08)=>{const[lo,hi]=l.length?box(l):[[-200,-300,-80],[200,470,
 const goal=()=>{const m=c=>fs()===1?[MID-c[0],c[1],c[2]]:c,s=fs()===1?-1:1,at=(c,r,y,p)=>({t:m(c),D:dist(r),yaw:y*s*rad,pit:p*rad});
  if(topic==='all')return{...fit(inst.filter(o=>o.fam==='bone'),1.0),yaw:200*rad,pit:6*rad};
  if(topic==='bones')return{...fit(inst.filter(o=>o.fam==='bone'&&SETS[iso][1](o))),yaw:(iso==='spine'?-62:iso==='scapula'?170:-14)*rad,pit:8*rad};
- if(topic==='muscles'){const l=inst.filter(o=>o.fam==='mus'&&showM(o)),wide=!cur&&(!layer||layer>4||under)&&layer<7,f=wide?fit([{lo:[layer>4?-140:-175,layer>4?-290:-300,-75],hi:[layer>4?138:172,layer?385:470,60]}],1.02):fit(l,1.18),v=cur?MU[cur].v:[180,layer===7?0:4];return{...f,yaw:(mside===-1?360-v[0]:v[0])*rad,pit:v[1]*rad}}
+ if(withN()&&near&&by.nuchal)return{...fit([{lo:[-24,226,-54],hi:[21,274,-14]}],1),yaw:(mside===-1?152:208)*rad,pit:16*rad};
+ if(topic==='muscles'){const l=inst.filter(o=>o.fam==='mus'&&showM(o)||o.fam==='nuchal'&&withN()),wide=!cur&&(!layer||layer>4||under)&&layer<7,f=wide?fit([{lo:[layer>4?-140:-175,layer>4?-290:-300,-75],hi:[layer>4?138:172,layer?385:470,60]}],1.02):fit(l,1.18),v=cur?MU[cur].v:[180,layer===7?0:4];return{...f,yaw:(mside===-1?360-v[0]:v[0])*rad,pit:v[1]*rad}}
  const j=jj();if(!j)return{t:[MID/2,168,0],D:dist(158),yaw:-10*rad,pit:8*rad};
  if(axisOn){const q=j.m[pend?pend.a:axis],b=q[8],wide=!jside&&!(q[6]>30&&q[6]<150);return wide?{t:[MID/2,b[1],b[2]],D:dist(Math.abs(b[0]-MID/2)+b[3]*.62),yaw:q[6]*rad,pit:q[7]*rad}:at(b,b[3]*.92,q[6],q[7])}
  if(surf)return at(j.c,j.r*1.3,...j.ov);if(!sel)return jn==='sct'&&!jside?{t:[MID/2,j.c[1],j.c[2]],D:dist(200),yaw:j.v[0]*rad,pit:j.v[1]*rad}:at(j.c,j.r,...j.v);
@@ -200,7 +203,7 @@ $('views').onclick=e=>{const d=e.target.dataset;if(!d.y)return;const s=topic==='
 const poseOf=o=>P_[o.side],geom=(U,o,P)=>{const p=P||poseOf(o),a=p[o.A],r=relOf(o,p);gl.uniform1f(U.mir,o.mir?-1:1);gl.uniformMatrix3fv(U.A,true,a.m);gl.uniform3fv(U.At,a.t);gl.uniform3fv(U.K,r?r.k:[0,1,0]);gl.uniform3fv(U.C,r?r.c:[0,0,0]);gl.uniform3fv(U.Dd,r?r.d:[0,0,0]);gl.uniform1f(U.an,r?r.an:0);gl.bindVertexArray(o.vao);gl.drawElements(gl.TRIANGLES,o.nf*3,gl.UNSIGNED_SHORT,o.f*6)};
 const common=U=>{gl.uniformMatrix3fv(U.R,true,view());gl.uniform3fv(U.T,t);gl.uniform4fv(U.V,V4());gl.uniform1f(U.mid,MID);if(U.Rf)gl.uniform1f(U.Rf,Rf())},vis=()=>inst.filter(o=>o.fade<1);
 const depthPass=(pr,ids,l)=>{gl.useProgram(pr.o);common(pr.U);for(const o of l){if(alphaOf(o)<(ids?.5:1))continue;gl.uniform1f(pr.U.fade,ids?0:o.fade);gl.uniform1f(pr.U.id,ids?o.n+1:0);geom(pr.U,o)}},ev=gl.createVertexArray(),tri=()=>{gl.bindVertexArray(ev);gl.drawArrays(gl.TRIANGLES,0,3)};
-const tintOf=o=>{if(tap&&(tap===o||tap.fam==='mus'&&o.fam==='mus'&&o.m===tap.m&&o.side===tap.side||tap.fam==='joint'&&o.k===tap.k)){const c=o.fam==='bone'?[1,.80,.36]:o.fam==='mus'?[1,.80,.22]:rgb(tapName(o)[1]);return[...c,o.fam==='bone'?.62:.85]}if(topic==='joints'&&sel===o.k)return[...rgb(HX[sel]).map(v=>v**1.05),.90];return[0,0,0,0]};
+const tintOf=o=>{if(tap&&(tap===o||tap.fam==='mus'&&o.fam==='mus'&&o.m===tap.m&&o.side===tap.side||tap.fam==='joint'&&o.k===tap.k)){const c=o.fam==='bone'?[1,.80,.36]:o.fam==='mus'?[1,.80,.22]:rgb(tapName(o)[1]);return[...c,o.fam==='bone'?.62:.85]}if(o.fam==='nuchal')return[...rgb(NC),.62];if(topic==='joints'&&sel===o.k)return[...rgb(HX[sel]).map(v=>v**1.05),.90];return[0,0,0,0]};
 const mcOf=o=>{if(o.fam!=='mus')return RED;const m=MU[o.m],c=rgb(m.c),j=Math.max(0,m.p.findIndex(q=>q[0]===o.k)),k=topic==='all'?.22:color||cur?.66:0,v=cur&&!part?1-j*.15:1;return RED.map((r,i)=>(c[i]*k+r*(1-k))*v)};
 const draw=()=>{const V=vis();gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
  gl.bindFramebuffer(gl.FRAMEBUFFER,fS);gl.viewport(0,0,SM,SM);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);depthPass(pL,false,V);gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -231,7 +234,7 @@ ask=()=>{if(!queued){queued=true;requestAnimationFrame(frame)}};
 marks=()=>{const B=packs.bone;if(!B)return;const m=B.mark;m.fill(0);if(att())for(const o of inst){if(o.fam==='mus'&&showM({...o,side:mside?mside:o.side})&&o.oi){for(const i of o.oi)m[i*2]=255;for(const i of o.ii)m[i*2+1]=255}}
  else if(topic==='joints'&&sel&&ST[sel][2]&&by[sel]){const o=by[sel][0],e=o.e,A=[],add=q=>{for(let i=0;i<q.length;i++){A.push(q[i]);if(i&&Math.hypot(...q[i].map((v,j)=>v-q[i-1][j]))<9)for(const f of[.25,.5,.75])A.push(q[i].map((v,j)=>v*f+q[i-1][j]*(1-f)))}};if(ST[sel][2][0])add(e[0]);if(ST[sel][2][1]&&sel!=='sc_inter')add(e[1]);
   const lo=[0,1,2].map(j=>Math.min(...A.map(p=>p[j]))-5),hi=[0,1,2].map(j=>Math.max(...A.map(p=>p[j]))+5),X=B.p16;for(const k of['cla','sca','hum','man','car1','rib1']){const q=by[k][0];for(let i=q.v;i<q.v+q.nv;i++){let x=X[i*8]/50;const y=X[i*8+1]/50,z=X[i*8+2]/50;for(const f of k==='man'?[0,1]:[0]){const u=f?MID-x:x;if(u<lo[0]||u>hi[0]||y<lo[1]||y>hi[1]||z<lo[2]||z>hi[2])continue;let d=1e9;for(const p of A)d=Math.min(d,(u-p[0])**2+(y-p[1])**2+(z-p[2])**2);m[i*2]=Math.max(m[i*2],255*Math.min(1,Math.max(0,(3.6-Math.sqrt(d))/2)))}}}}
- gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,B.mb);gl.bufferSubData(gl.ARRAY_BUFFER,0,m)};
+ gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,B.mb);gl.bufferSubData(gl.ARRAY_BUFFER,0,m);const N=packs.nuchal;if(N){gl.bindBuffer(gl.ARRAY_BUFFER,N.mb);gl.bufferSubData(gl.ARRAY_BUFFER,0,att()?N.mark:new Uint8Array(N.mark.length))}};
 // ---- gestures
 const pt=new Map(),xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};let mvd=0;const zm=z=>Math.max(.45,Math.min(7,z));
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(!pt.size)mvd=0;pt.set(e.pointerId,xy(e));cam?.done?.();cam=null};
@@ -239,7 +242,7 @@ cv.onpointermove=e=>{const a=pt.get(e.pointerId);if(!a)return;const b=xy(e);if(p
 const at=(x,y)=>{const px=new Uint8Array(4),k=cv.width/w;gl.bindFramebuffer(gl.FRAMEBUFFER,fZ);let r=0;for(const[a,b]of[[0,0],[5,0],[-5,0],[0,5],[0,-5],[9,9],[-9,9],[9,-9],[-9,-9]]){gl.readPixels(Math.round((x+a)*k),Math.round(cv.height-(y+b)*k),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(px[0]){r=px[0];break}}gl.bindFramebuffer(gl.FRAMEBUFFER,null);return inst[r-1]};
 const pup=e=>{const T=pt.size===1&&mvd<8&&e.type==='pointerup';pt.delete(e.pointerId);if(!T)return;const o=at(...xy(e));if(!o)return;
  if(topic==='bones'){const k=boneInfo(o)[1];if(k)open(o.g==='spine'&&iso!=='spine'?'spine':k);return}
- if(topic==='muscles'&&o.fam==='mus'){if(!cur)openM(o.m);else if(MU[cur].p.length>1){part=part===o.k?'':o.k;marks();ui();go()}return}
+ if(o.fam==='nuchal')return;if(topic==='muscles'&&o.fam==='mus'){if(!cur)openM(o.m);else if(MU[cur].p.length>1){part=part===o.k?'':o.k;marks();ui();go()}return}
  if(topic==='joints'&&o.fam==='joint'&&!axisOn){pick(o.k);return}
  if(topic==='joints'&&axisOn)return;tap=tap===o?null:o;if(topic==='joints'&&sel){sel='';marks();opg=0}ui()};cv.onpointerup=pup;cv.onpointercancel=pup;
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom=zm(zoom*Math.exp(-e.deltaY*.0012));ask()},{passive:false});
@@ -250,6 +253,7 @@ load('body-mesh.js',()=>{MID=self.BODY.mid;const l=addPack(self.BODY,'bone');for
  load('joints-mesh.js',()=>{addPack(self.JOINTS,'joint');marks();sync();if(topic==='joints'&&sel)go();$('msg').textContent='טוען שרירים…';
   load('muscles-mesh.js',()=>{const S=self.MUSCLES,m=Uint8Array.from(atob(S.marks),c=>c.charCodeAt(0));let p=0;const rd=n=>{const a=new Uint32Array(n);for(let i=0;i<n;i++,p+=3)a[i]=m[p]|m[p+1]<<8|m[p+2]<<16;return a},l=addPack(S,'mus');const B=inst.filter(o=>o.fam==='bone');
    l.forEach((o,i)=>{o.oi=rd(S.items[i].O);o.ii=rd(S.items[i].I);o.bones=new Set()});for(const o of l)for(const a of[o.oi,o.ii]){let q=null;for(const i of a){if(q&&i>=q.v&&i<q.v+q.nv)continue;q=B.find(b=>i>=b.v&&i<b.v+b.nv);for(const b of by[q.k])if(!b.side||b.side===o.side)o.bones.add(b)}}
-   marks();sync();if(topic==='muscles')go();$('msg').remove()},'השרירים')},'המפרקים')},'העצמות');
+   marks();sync();if(topic==='muscles')go();$('msg').remove();
+   load('nuchal-mesh.js',()=>{const N=self.NUCHAL,k=Uint8Array.from(atob(N.mark),c=>c.charCodeAt(0));addPack(N,'nuchal');const q=packs.nuchal;for(let i=0;i<k.length;i++)q.mark[i*2]=k[i];marks();ui();if(withN())go()},'הרצועות')},'השרירים')},'המפרקים')},'העצמות');
 }
 }
