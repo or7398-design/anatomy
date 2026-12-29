@@ -79,6 +79,15 @@ const infoUI=()=>{const b=$('info');b.innerHTML='';if(!tap)return;const o=tap,[n
  d.innerHTML=`<b>${n}</b>${tx}`;if(bt){const r=document.createElement('div');r.className='row';const x=document.createElement('button');x.className='go';x.textContent=bt;x.onclick=fn;r.append(x);d.append(r)}b.append(d)};
 const ui=()=>{for(const k in TOP)$(TOP[k]).hidden=k!==topic;press('topics',d=>d.t===topic);$('quiz').hidden=topic==='muscles'||topic==='joints';$('rst').hidden=!(topic==='joints'&&axisOn);press('sets',d=>d.s===iso);$('isohint').textContent=SETS[iso][2];$('go').hidden=!SETS[iso][3];infoUI();muUI();joUI();say();sync()};
 $('views').innerHTML=[['Anterior',0,4],['Lateral',88,4],['Posterior',180,4],['Superior',0,82]].map(v=>`<button data-y="${v[1]}" data-p="${v[2]}">${v[0]}</button>`).join('');
+const note=x=>{const m=$('msg');if(m)m.textContent=x};
+// a packed mesh: differences between neighbours, squeezed with gzip. Old browsers get the plain file
+const grab=async(name,what)=>{const r=await fetch(name+'.bin');if(!r.ok)throw 0;const n=+r.headers.get('content-length')||0;let got=0;const b=new Uint8Array(await new Response(r.body.pipeThrough(new TransformStream({transform(c,q){got+=c.length;if(n)note(`טוען את ${what}… ${Math.min(99,Math.round(got/n*100))}%`);q.enqueue(c)}})).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+ const H=new DataView(b.buffer).getUint32(0,true),S=JSON.parse(new TextDecoder().decode(b.subarray(4,4+H))),V=S.v,T=S.t,raw=new Uint8Array(V*16+T*6),I=new Int16Array(raw.buffer,0,V*8),X=new Uint16Array(raw.buffer,V*16,T*3);let o=4+H;
+ const u=(k,i)=>b[k+i];for(let c=0;c<4;c++,o+=V*2)for(let i=0,a=0,m=c<3?S.step:1;i<V;i++){const q=u(o,i)|u(o+V,i)<<8;a=(a+(q>>1^-(q&1)))<<16>>16;I[i*8+c]=a*m}
+ for(let c=8;c<16;c++,o+=V)for(let i=0,a=0;i<V;i++)raw[i*16+c]=a=a+b[o+i]&255;
+ for(let i=0,a=0;i<T;i++){const q=u(o,i)|u(o+T,i)<<8;a=a+(q>>1^-(q&1))&65535;X[i*3]=a;for(let c=1;c<3;c++){const k=o+T*2*c;X[i*3+c]=a+(b[k+i]|b[k+T+i]<<8)}}
+ S.raw=raw;return S};
+const need=(name,key,what,then)=>{note(`טוען את ${what}…`);(self.DecompressionStream&&location.protocol!=='file:'?grab(name,what):Promise.reject()).then(S=>{self[key]=S},()=>new Promise(r=>load(name+'-mesh.js',r,what))).then(then)};
 const load=(src,then,what)=>{const s=document.createElement('script');s.src=src;s.onload=then;s.onerror=()=>{if($('msg'))$('msg').textContent=what+' לא נטענו. רעננו את הדף.'};document.head.append(s)};
 // ---- the scene
 const gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});ui();
@@ -150,7 +159,7 @@ vec3 env=mix(vec3(.10,.10,.11),vec3(.52,.58,.66),smoothstep(-.2,.9,reflect(-v,n)
 x=x*(2.51*x+.03)/(x*(2.43*x+.59)+.14);o=vec4(pow(clamp(x,0.,1.),vec3(1./2.05)),1.)*alpha;}`);
 
 const KIND={bone:0,cart:1,lig:2,cap:3,disc:4,burs:5,mus:6},RED=[.66,.20,.155],packs={};
-const addPack=(S,fam)=>{const raw=Uint8Array.from(atob(S.data),c=>c.charCodeAt(0));S.data=0;const n0=inst.length,vb=gl.createBuffer(),mb=gl.createBuffer(),ib=gl.createBuffer(),mark=new Uint8Array(S.v*2);gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,raw.subarray(0,S.v*16),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,mb);gl.bufferData(gl.ARRAY_BUFFER,mark,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,raw.subarray(S.v*16),gl.STATIC_DRAW);
+const addPack=(S,fam)=>{const raw=S.raw||Uint8Array.from(atob(S.data),c=>c.charCodeAt(0));S.data=S.raw=0;const n0=inst.length,vb=gl.createBuffer(),mb=gl.createBuffer(),ib=gl.createBuffer(),mark=new Uint8Array(S.v*2);gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,raw.subarray(0,S.v*16),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,mb);gl.bufferData(gl.ARRAY_BUFFER,mark,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,raw.subarray(S.v*16),gl.STATIC_DRAW);
  packs[fam]={S,mark,mb,p16:fam==='bone'?new Int16Array(raw.buffer,0,S.v*8):null};
  for(const q of S.items){const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);const a=(i,c,y,z,f)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,c,y,z,16,q.v*16+f)};a(0,3,gl.SHORT,false,0);a(1,1,gl.SHORT,false,6);a(2,2,gl.BYTE,true,8);a(3,4,gl.UNSIGNED_BYTE,true,10);a(5,1,gl.UNSIGNED_BYTE,true,14);gl.bindBuffer(gl.ARRAY_BUFFER,mb);gl.enableVertexAttribArray(4);gl.vertexAttribPointer(4,2,gl.UNSIGNED_BYTE,true,2,q.v*2);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bindVertexArray(null);
   for(const s of q.pair?[-1,1]:[q.side||0]){const L=q.pair&&s===1,o={...q,fam,vao,side:s,mir:L,A:q.A||'st',B:q.B||'st',c:q.C,m:OWN[q.k],fade:1,want:1,n:inst.length,lo:L?[MID-q.hi[0],q.lo[1],q.lo[2]]:q.lo,hi:L?[MID-q.lo[0],q.hi[1],q.hi[2]]:q.hi};inst.push(o);(by[q.k]??=[]).push(o)}}
@@ -248,11 +257,11 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoom=zm(zoom*Math.exp(-e.delt
 const size=()=>{w=stage.clientWidth;h=stage.clientHeight;const k=Math.min(devicePixelRatio||1,[2,1.4,1][level],Math.sqrt(2.6e6/(w*h)));cv.width=Math.round(w*k);cv.height=Math.round(h*k);targets();if(!cam){const g=goal();if(!axisOn&&zoom===1&&g.D){t=g.t;D=g.D}}ask()};
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!shown)location.reload()});
 // ---- the three files come one after the other, so that the bones are on the screen first
-load('body-mesh.js',()=>{MID=self.BODY.mid;const l=addPack(self.BODY,'bone');for(const o of l)o.fade=0;new ResizeObserver(size).observe(stage);size();const g=goal();t=g.t;D=g.D;yaw=g.yaw??yaw;pit=g.pit??pit;sync();for(const o of l)o.fade=o.want;$('msg').textContent='טוען מפרקים ורצועות…';if(location.hash)read();
- load('joints-mesh.js',()=>{addPack(self.JOINTS,'joint');marks();sync();if(topic==='joints'&&sel)go();$('msg').textContent='טוען שרירים…';
-  load('muscles-mesh.js',()=>{const S=self.MUSCLES,m=Uint8Array.from(atob(S.marks),c=>c.charCodeAt(0));let p=0;const rd=n=>{const a=new Uint32Array(n);for(let i=0;i<n;i++,p+=3)a[i]=m[p]|m[p+1]<<8|m[p+2]<<16;return a},l=addPack(S,'mus');const B=inst.filter(o=>o.fam==='bone');
+need('body','BODY','העצמות',()=>{MID=self.BODY.mid;const l=addPack(self.BODY,'bone');for(const o of l)o.fade=0;new ResizeObserver(size).observe(stage);size();const g=goal();t=g.t;D=g.D;yaw=g.yaw??yaw;pit=g.pit??pit;sync();for(const o of l)o.fade=o.want;if(location.hash)read();
+ need('joints','JOINTS','המפרקים והרצועות',()=>{addPack(self.JOINTS,'joint');marks();sync();if(topic==='joints'&&sel)go();
+  need('muscles','MUSCLES','השרירים',()=>{const S=self.MUSCLES,m=Uint8Array.from(atob(S.marks),c=>c.charCodeAt(0));let p=0;const rd=n=>{const a=new Uint32Array(n);for(let i=0;i<n;i++,p+=3)a[i]=m[p]|m[p+1]<<8|m[p+2]<<16;return a},l=addPack(S,'mus');const B=inst.filter(o=>o.fam==='bone');
    l.forEach((o,i)=>{o.oi=rd(S.items[i].O);o.ii=rd(S.items[i].I);o.bones=new Set()});for(const o of l)for(const a of[o.oi,o.ii]){let q=null;for(const i of a){if(q&&i>=q.v&&i<q.v+q.nv)continue;q=B.find(b=>i>=b.v&&i<b.v+b.nv);for(const b of by[q.k])if(!b.side||b.side===o.side)o.bones.add(b)}}
    marks();sync();if(topic==='muscles')go();$('msg').remove();
-   load('nuchal-mesh.js',()=>{const N=self.NUCHAL,k=Uint8Array.from(atob(N.mark),c=>c.charCodeAt(0));addPack(N,'nuchal');const q=packs.nuchal;for(let i=0;i<k.length;i++)q.mark[i*2]=k[i];marks();ui();if(withN())go()},'הרצועות')},'השרירים')},'המפרקים')},'העצמות');
+   load('nuchal-mesh.js',()=>{const N=self.NUCHAL,k=Uint8Array.from(atob(N.mark),c=>c.charCodeAt(0));addPack(N,'nuchal');const q=packs.nuchal;for(let i=0;i<k.length;i++)q.mark[i*2]=k[i];marks();ui();if(withN())go()},'הרצועות')})})});
 }
 }
